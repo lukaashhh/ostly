@@ -163,7 +163,7 @@ var txt12 = Store.exportText(s12, TODAY);
 var back12 = Store.importText(txt12, TODAY);
 eq('T12 копия читается', back12.ok, true);
 eq('T12 данные совпали', back12.state, JSON.parse(JSON.stringify(s12)));
-eq('T12 имя файла', Store.backupName(TODAY), 'ostatok-2026-11-28.json');
+eq('T12 имя файла', Store.backupName(TODAY), 'ostly-2026-11-28.json');
 eq('T12 чужой JSON', Store.importText('{"a":1}', TODAY).ok, false);
 eq('T12 не JSON', Store.importText('привет', TODAY).ok, false);
 eq('T12 старая копия — новый месяц', Store.importText(txt12, new Date(2026, 11, 6)).state.history.length, 2);

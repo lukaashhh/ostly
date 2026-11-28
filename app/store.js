@@ -156,10 +156,10 @@
   }
 
   /* ---- Резервная копия (часть 3) ---- */
-  var BACKUP_APP = 'ostatok';
+  var BACKUP_APP = 'ostatok'; /* внутренняя метка файла копии, не менять: старые копии перестанут читаться */
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function backupName(date) {
-    return 'ostatok-' + date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()) + '.json';
+    return 'ostly-' + date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()) + '.json';
   }
   function exportText(s, date) {
     return JSON.stringify({ app: BACKUP_APP, v: 1, saved: date.toISOString(), data: s }, null, 1);
@@ -170,7 +170,7 @@
     try { j = JSON.parse(text); } catch (e) { return { ok: false, error: 'Это не файл резервной копии: не получилось прочитать.' }; }
     var d = isObj(j) && j.app === BACKUP_APP && isObj(j.data) ? j.data : null;
     if (!d || d.v !== 1 || !isObj(d.inputs) || !Array.isArray(d.bills)) {
-      return { ok: false, error: 'Это не резервная копия «Остатка» или файл повреждён.' };
+      return { ok: false, error: 'Это не резервная копия Ostly или файл повреждён.' };
     }
     var st = normalize(d, today);
     rollover(st, today);

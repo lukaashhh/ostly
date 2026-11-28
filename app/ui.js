@@ -36,7 +36,7 @@
     var start = C.cycleStart(today), end = C.cycleEnd(today);
     var name = MONTHS[start.getMonth()];
     $('month').textContent = name;
-    document.title = 'Остаток · ' + name;
+    document.title = 'Ostly · ' + name;
     $('bStart').textContent = shortDate(start);
     $('bEnd').textContent = shortDate(end);
   }
