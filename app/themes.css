@@ -1,0 +1,57 @@
+/* Цвета (decisions №5–6). Две палитры × светлая и тёмная.
+   ui.js ставит на <html> атрибуты data-pal="A|B" и data-scheme="light|dark"
+   (тема «как в iPhone» превращается в light/dark по настройке телефона).
+   Без атрибутов действует A светлая. */
+
+/* A «Пудра» — светлая */
+:root{
+  --bg:#F4E1DB; --fg:#242423; --card:#FBF1EE; --line:#E3CFC9; --mute:#6E6264;
+  --acc:#242423; --acctext:#242423;
+  --hero:#242423; --herofg:#EBC3B9;
+  --t1:#EBC3B9; --t1fg:#242423; --t2:#C5B8B9; --t2fg:#242423;
+  --icbg:#EBC3B9; --icfg:#242423;
+  --warn:#B83A2E; --warnbg:#FBEAE6;
+  --bartr:rgba(235,195,185,.2); --barf:#EBC3B9;
+  --field:#F4E1DB; --focus:#242423;
+  --paperop:.22; --paperblend:soft-light;
+  color-scheme:light;
+}
+/* A «Пудра» — тёмная */
+:root[data-pal="A"][data-scheme="dark"]{
+  --bg:#242423; --fg:#F4E1DB; --card:#2F2F2E; --line:#3C3B3A; --mute:#C5B8B9;
+  --acc:#EBC3B9; --acctext:#EBC3B9;
+  --hero:#EBC3B9; --herofg:#242423;
+  --t1:#C5B8B9; --t1fg:#242423; --t2:#2F2F2E; --t2fg:#EBC3B9;
+  --icbg:#3C3B3A; --icfg:#EBC3B9;
+  --warn:#F08A7E; --warnbg:#3A2624;
+  --bartr:rgba(36,36,35,.15); --barf:#242423;
+  --field:#242423; --focus:#EBC3B9;
+  --paperop:.35; --paperblend:multiply;
+  color-scheme:dark;
+}
+/* B «Синий с кирпичным» — светлая */
+:root[data-pal="B"][data-scheme="light"]{
+  --bg:#F9E6D4; --fg:#0D2344; --card:#FDF3EA; --line:#EBD3BE; --mute:#4A5874;
+  --acc:#CC6117; --acctext:#A34A0E;
+  --hero:#0D2344; --herofg:#F9E6D4;
+  --t1:#CC6117; --t1fg:#FFF4EA; --t2:#FDF3EA; --t2fg:#0D2344;
+  --icbg:#F9E6D4; --icfg:#A34A0E;
+  --warn:#B23A3A; --warnbg:#FBE3DC;
+  --bartr:rgba(249,230,212,.08); --barf:#CC6117;
+  --field:#F9E6D4; --focus:#0D2344;
+  --paperop:.22; --paperblend:soft-light;
+  color-scheme:light;
+}
+/* B «Синий с кирпичным» — тёмная */
+:root[data-pal="B"][data-scheme="dark"]{
+  --bg:#0D2344; --fg:#F9E6D4; --card:#16305A; --line:#22406F; --mute:#B9C2D3;
+  --acc:#CC6117; --acctext:#E8803A;
+  --hero:#F9E6D4; --herofg:#0D2344;
+  --t1:#CC6117; --t1fg:#FFF4EA; --t2:#16305A; --t2fg:#F9E6D4;
+  --icbg:#0D2344; --icfg:#E8803A;
+  --warn:#FF9B8A; --warnbg:#2A2540;
+  --bartr:rgba(13,35,68,.15); --barf:#A34A0E;
+  --field:#0D2344; --focus:#E8803A;
+  --paperop:.35; --paperblend:multiply;
+  color-scheme:dark;
+}

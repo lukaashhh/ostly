@@ -1,0 +1,179 @@
+/* Раскладка и компоненты. Цвета — только через переменные из themes.css. */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:16px/1.45 Manrope,-apple-system,system-ui,sans-serif;
+  padding-top:max(16px,env(safe-area-inset-top));
+  padding-bottom:max(24px,env(safe-area-inset-bottom));
+  padding-left:max(16px,env(safe-area-inset-left));
+  padding-right:max(16px,env(safe-area-inset-right));
+  overflow-x:hidden}
+main{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.D{font-family:Oswald,'Avenir Next Condensed','Arial Narrow',sans-serif;font-weight:700;
+  text-transform:uppercase;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.num{font-variant-numeric:tabular-nums}
+svg.i{width:22px;height:22px;flex:0 0 22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.h{display:flex;align-items:center;gap:8px}
+
+.top{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.top h1{margin:0;font-size:28px;line-height:1}
+.topr{display:flex;align-items:center;gap:6px}
+.icbtn{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:14px;background:transparent;color:var(--fg);padding:0;cursor:pointer;margin-right:-10px}
+.icbtn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.dots{display:flex;gap:6px}
+.dots i{width:22px;height:5px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--acc)}
+
+/* Пейджер: две страницы со свайпом */
+.pager{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;
+  overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.pager::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;gap:12px;min-width:0}
+
+/* Большая карточка «На продукты» */
+.hero{background:var(--hero);color:var(--herofg);border-radius:28px;padding:16px 20px 18px;position:relative;overflow:hidden;isolation:isolate}
+/* Фактура мятой бумаги: шум SVG с рельефным светом, без картинок-файлов */
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:var(--paperop);mix-blend-mode:var(--paperblend);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='4' seed='7'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='3'%3E%3CfeDistantLight azimuth='45' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");background-size:cover}
+.hero .lbl{font-size:18px;font-weight:500;letter-spacing:1px}
+.hero .big{display:block;font-size:clamp(72px,24vw,104px);line-height:.95;margin:4px 0}
+.hero .note{font-size:14px;font-weight:600;opacity:.85;min-height:20px}
+.bar{margin-top:12px}
+.bar .t{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;opacity:.85;margin-bottom:6px}
+.bar .tr{height:8px;border-radius:4px;background:var(--bartr);overflow:hidden}
+.bar .f{height:100%;width:100%;border-radius:4px;background:var(--barf);transform-origin:left center;transform:scaleX(0);
+  transition:transform .9s cubic-bezier(.2,.8,.2,1) .25s}
+
+.pair{display:flex;gap:10px}
+.tile{flex:1;min-width:0;border-radius:22px;padding:12px 14px;background:var(--t1);color:var(--t1fg)}
+.tile.two{background:var(--t2);color:var(--t2fg)}
+.tile .h{gap:6px}
+.tile svg.i{width:20px;height:20px;flex-basis:20px}
+.tile .lbl{font-size:19px;font-weight:700;letter-spacing:.5px;line-height:1.1} /* крупный жирный: на кирпичной плитке B иначе не хватает контраста */
+.tile .val{display:block;font-size:36px;line-height:1.05}
+
+.warn{display:flex;gap:10px;align-items:center;border-radius:18px;padding:10px 14px;background:var(--warnbg);color:var(--warn);
+  border:1.5px solid var(--warn);font-size:15px;font-weight:700}
+.warn[hidden]{display:none}
+.warn small{display:block;font-weight:600;font-size:12px}
+
+.card{background:var(--card);border-radius:22px;padding:2px 16px}
+.in{display:grid;grid-template-columns:1fr 128px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.in:first-child{border-top:0}
+.in label{font-size:15px;font-weight:600}
+.in small,.r small{display:block;font-size:12px;font-weight:500;color:var(--mute)}
+input[type=text]{font:700 22px Oswald,'Avenir Next Condensed','Arial Narrow',sans-serif;
+  min-height:44px;width:100%;padding:6px 14px;border:0;border-radius:14px;background:var(--field);color:var(--fg);
+  text-align:right;font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none}
+input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+.r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px;font-weight:600}
+.r:first-child{border-top:0}
+.r>span:not(.ic){min-width:0;flex:1}
+.r .ic{width:36px;height:36px;flex:0 0 36px;border-radius:12px;display:grid;place-items:center;background:var(--icbg);color:var(--icfg)}
+.r .val{font-size:22px;white-space:nowrap}
+
+details{border-top:1px solid var(--line)}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--mute);font-size:15px;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";margin-left:auto}
+details[open] summary::after{content:"−"}
+details .in:first-of-type{border-top:1px solid var(--line)}
+
+.chk{display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 0;border-top:1px solid var(--line);font-size:15px;font-weight:600;cursor:pointer}
+.chk:first-child{border-top:0}
+.chk input{width:24px;height:24px;margin:0;accent-color:var(--acc);flex:0 0 24px}
+.chk .name{flex:1;min-width:0}
+.chk .val{font-size:20px}
+
+.hint{color:var(--mute);font-size:13px;margin:0 4px}
+.err{color:var(--warn);font-size:13px;font-weight:700;margin:0 4px}
+.err:empty{display:none}
+
+/* Окно настроек: выезжает снизу */
+.sheet{border:0;padding:16px 16px max(20px,env(safe-area-inset-bottom));margin:auto auto 0;width:100%;max-width:480px;max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;
+  border-radius:28px 28px 0 0;background:var(--bg);color:var(--fg)}
+.sheet::backdrop{background:rgba(0,0,0,.4)}
+.sheet-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sheet-top h2{margin:0;font-size:24px}
+.seg-g{border:0;margin:0 0 16px;padding:0}
+.seg-g legend{padding:0 4px 6px;font-size:13px;font-weight:700;color:var(--mute)}
+.seg{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--card)}
+.seg label{flex:1;min-width:0;position:relative}
+.seg input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 6px;border-radius:12px;
+  font-size:14px;font-weight:700;text-align:center;line-height:1.15;color:var(--fg)}
+.seg input:checked+span{background:var(--fg);color:var(--bg)}
+.seg input:focus-visible+span{outline:2px solid var(--focus);outline-offset:2px}
+.sw{width:16px;height:16px;border-radius:50%;flex:0 0 16px;border:1.5px solid currentColor}
+.swA{background:linear-gradient(135deg,#EBC3B9 50%,#242423 50%)}
+.swB{background:linear-gradient(135deg,#F9E6D4 50%,#0D2344 50%)}
+
+/* Счета: строка с отметкой и кнопкой правки */
+.billrow{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}
+.billrow:first-child{border-top:0}
+.billrow .chk{flex:1;min-width:0;border-top:0}
+.billrow .icbtn{margin-right:-8px;color:var(--mute)}
+.addbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;border:0;border-top:1px solid var(--line);background:none;
+  color:var(--acctext);font:700 15px Manrope,-apple-system,system-ui,sans-serif;padding:0;cursor:pointer}
+.addbtn:focus-visible,.rowbtn:focus-visible,.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* Настройки: разделы, кнопки-строки, история */
+.sec{font-size:18px;margin:20px 4px 8px}
+.rowbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 0;border:0;border-top:1px solid var(--line);
+  background:none;color:var(--fg);text-align:left;font:600 15px Manrope,-apple-system,system-ui,sans-serif;cursor:pointer}
+.rowbtn:first-child{border-top:0}
+.rowbtn small{display:block;font-size:12px;font-weight:500;color:var(--mute)}
+.rowbtn .ic,.hist .ic{width:36px;height:36px;flex:0 0 36px;border-radius:12px;display:grid;place-items:center;background:var(--icbg);color:var(--icfg)}
+.msg{font-size:13px;font-weight:700;margin:8px 4px 0;color:var(--fg)}
+.msg.bad{color:var(--warn)}
+.msg:empty{display:none}
+.confirm{margin-top:10px;padding:12px 14px;border-radius:18px;border:1.5px solid var(--warn);background:var(--warnbg);color:var(--warn);font-weight:700;font-size:14px}
+.confirm[hidden]{display:none}
+.confirm p{margin:0 0 10px}
+.hist{padding:10px 0;border-top:1px solid var(--line)}
+.hist:first-child{border-top:0}
+.hist .hh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.hist .hh b{font-size:18px}
+.hist .hh span{font-size:12px;font-weight:600;color:var(--mute)}
+.hist dl{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0 0}
+.hist dt{font-size:11px;font-weight:600;color:var(--mute)}
+.hist dd{margin:0;font-size:17px}
+.empty{padding:14px 0;margin:0;color:var(--mute);font-size:14px;font-weight:600}
+
+/* Кнопки в окнах */
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{flex:1;min-width:120px;min-height:48px;border-radius:14px;border:1.5px solid var(--fg);background:transparent;color:var(--fg);
+  font:700 15px Manrope,-apple-system,system-ui,sans-serif;cursor:pointer;padding:6px 12px}
+.btn.main{background:var(--fg);color:var(--bg)}
+.btn.danger{border-color:var(--warn);color:var(--warn)}
+.btn[hidden]{display:none}
+.in.wide{grid-template-columns:1fr 1.6fr}
+input.txt{font:600 17px Manrope,-apple-system,system-ui,sans-serif;text-align:left}
+.sheet .card{background:var(--card)}
+.sheet .in input{background:var(--bg)}
+.sheet .err{margin-top:8px}
+
+/* Только для VoiceOver, на экране не видно */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+
+/* Анимация (часть 4): только transform и opacity */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.intro .slide>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 70ms)}
+@keyframes sheetIn{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet[open]{animation:sheetIn .28s cubic-bezier(.2,.8,.2,1)}
+.warn:not([hidden]){animation:rise .3s ease-out}
+.btn,.icbtn,.addbtn,.rowbtn,.seg span{transition:transform .12s ease,opacity .12s ease}
+.btn:active,.icbtn:active,.addbtn:active,.rowbtn:active{transform:scale(.97);opacity:.8}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .pager{scroll-behavior:auto}
+}
+
+/* Плашка «Есть обновление» */
+.update{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));
+  z-index:10;max-width:456px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:18px;
+  background:var(--hero);color:var(--herofg);font-weight:800;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.25);animation:rise .3s ease-out}
+.update[hidden]{display:none}
+.update span{flex:1}
+.update .btn{flex:0 0 auto;min-width:0;background:var(--herofg);color:var(--hero);border-color:var(--herofg)}

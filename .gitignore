@@ -1,0 +1,11 @@
+# Служебные файлы Mac
+.DS_Store
+
+# Личное: остаётся только на Mac, на GitHub не попадает (decisions №24)
+PROMPT.md
+CLAUDE.md
+INFRASTRUCTURE.md
+docs/
+calculator/
+previews/
+.claude/
