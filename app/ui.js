@@ -370,92 +370,141 @@
   function configured() { return !!(state.shifts.url && state.shifts.token); }
   function next() { return SH.nextPeriod(state.shifts.cache); }
 
-  /* Пилюля */
+  function pair() { return SH.pairOf(state.shifts.cache); }
+
+  /* Пилюля: итог «на двоих» (spec-pair §5) */
   function renderPill() {
-    var p = next(), pill = $('pill');
+    var p = pair(), pill = $('pill');
     pill.hidden = !configured();
     var pd = p ? ymd(p.payday) : C.cycleEnd(new Date());
     var short = pd.getDate() + ' ' + MON_SHORT[pd.getMonth()];
-    if (!$('pillT')._raf) $('pillT').textContent = short + ' · ' + (p ? M(p.net) : '—'); /* не сбивать докрутку */
-    pill.setAttribute('aria-label', p ? 'Зарплата ' + dayMon(pd) + ', примерно ' + M(p.net) + ' на руки. Подробнее'
+    if (!$('pillT')._raf) $('pillT').textContent = short + ' · ' + (p ? M(p.total) : '—'); /* не сбивать докрутку */
+    pill.setAttribute('aria-label', p ? dayMon(pd) + ' придёт примерно ' + M(p.total) + (p.her ? ' на двоих' : '') + '. Подробнее'
       : 'Зарплата ' + dayMon(pd) + ': данных пока нет. Подробнее');
     pill.setAttribute('aria-expanded', islOpen ? 'true' : 'false');
   }
 
-  /* Содержимое островка */
+  /* Карточка одного человека: «ноябрь · ч», бирка разницы, сумма, полоса с прошлой, столбики по дням */
+  function personCard(k, per, shifts, prevSal) {
+    var c = el('div', 'card paper ' + k);
+    c.dataset.k = k;
+    var who = k === 'me' ? 'Я' : 'Даша';
+    var mon = MON_IN[ymd(per.month).getMonth()];
+    var nm = el('div', 'nm');
+    nm.appendChild(el('span', 'hrs', mon + ' · ' + hrs(per.hours)));
+    var dlt = per.net - prevSal;
+    nm.appendChild(el('span', 'tag', prevSal > 0 ? (Math.abs(dlt) < 0.5 ? '= прошлой' : (dlt < 0 ? '−' : '+') + M(Math.abs(dlt))) : ''));
+    c.appendChild(nm);
+    c.appendChild(el('div', 'sum D', '≈ ' + M(per.net)));
+    var srText = who + ': примерно ' + M(per.net) + ', ' + per.count + ' ' + plural(per.count, 'смена', 'смены', 'смен') + ', ' + hrs(per.hours);
+    if (prevSal > 0) srText += ', прошлая ' + M(prevSal);
+    c.setAttribute('aria-label', srText);
+    if (!per.count) { c.appendChild(el('p', 'empty', 'Смен пока нет')); return c; }
+    /* Полоса: сплошная — за отработанное, штрих — впереди, черта — прошлая выплата */
+    var base = Math.max(prevSal > 0 ? prevSal : 0, per.net) * 1.15 || 1;
+    var doneNet = per.earned > 0 ? per.net * per.done.earned / per.earned : 0;
+    var bul = el('div', 'bul'), tr = el('div', 'tr'), d = el('div', 'd'), pp = el('div', 'p'), mk = el('div', 'mk');
+    bul.setAttribute('aria-hidden', 'true');
+    d.style.width = (doneNet / base * 100).toFixed(2) + '%';
+    pp.style.width = ((per.net - doneNet) / base * 100).toFixed(2) + '%';
+    tr.appendChild(d); tr.appendChild(pp); bul.appendChild(tr);
+    var pos = Math.min(prevSal, base) / base * 100;
+    mk.style.left = pos.toFixed(2) + '%';
+    mk.hidden = !(prevSal > 0);
+    if (pos > 70) mk.classList.add('r'); else if (pos < 15) mk.classList.add('l');
+    mk.appendChild(el('span', null, 'прошлая ' + M(prevSal)));
+    bul.appendChild(mk); c.appendChild(bul);
+    /* Столбики: один на день, смены дня сложены (№58, №60), будущие пунктиром */
+    var days = [];
+    shifts.filter(function (x) { return x.month === per.month; }).forEach(function (x) {
+      var last = days[days.length - 1];
+      if (last && last.date === x.date) { last.hours += x.hours; last.future = last.future && x.future; }
+      else days.push({ date: x.date, hours: x.hours, future: x.future });
+    });
+    var maxH = Math.max(4, Math.max.apply(null, days.map(function (x) { return x.hours; }).concat([0])));
+    var bars = el('div', 'bars' + (days.length > 16 ? ' many' : ''));
+    bars.setAttribute('aria-hidden', 'true');
+    days.forEach(function (x) {
+      var e = el('div', 'k' + (x.future ? ' p' : '')), i = el('i');
+      i.style.height = Math.min(100, x.hours / maxH * 100) + '%';
+      i.appendChild(el('b', null, String(Math.round(x.hours * 100) / 100).replace('.', ',')));
+      e.appendChild(i); e.appendChild(el('span', null, String(ymd(x.date).getDate())));
+      bars.appendChild(e);
+    });
+    c.appendChild(bars);
+    return c;
+  }
+
+  var front = 'me'; /* чья карточка сверху */
+  /* Содержимое плашки «на двоих» */
   function renderIsland() {
-    var data = state.shifts.cache, p = next(), today = new Date();
-    var sal = state.inputs.sal, prev = C.cycleStart(today);
-    $('islRefresh').disabled = shBusy;
-    $('islRefresh').classList.toggle('busy', shBusy);
+    var data = state.shifts.cache, p = pair(), today = new Date();
     var st = $('islStatus');
     st.className = 'sh-status' + (shErr ? ' bad' : '');
     st.textContent = shBusy ? 'Обновляю…'
       : shErr ? shErr + (data ? ' Данные от ' + whenText(data.updatedAt) + '.' : '')
-      : data ? 'Обновлено ' + whenText(data.updatedAt) : 'Данных пока нет.';
+      : data ? 'Обновлено ' + whenText(data.updatedAt) + (data.unrecognized ? ' · не распознано: ' + data.unrecognized : '') : 'Данных пока нет. Потяни экран вниз, когда Mac включён.';
+    $('islPair').hidden = !p; $('islEarn').hidden = !p;
     if (!p) {
-      $('islTitle').textContent = 'Будущая зарплата';
+      $('islTitle').textContent = 'Будущая зарплата'; $('islDays').textContent = '';
       $('islSum').textContent = '—'; $('islSumSr').textContent = 'Данных пока нет';
-      $('islNote').textContent = 'Нажми «Обновить», когда Mac включён.';
-      ['islScale', 'islDiff', 'islShH', 'islTicks', 'islFlags'].forEach(function (id) { $(id).hidden = true; });
       return;
     }
-    ['islScale', 'islShH', 'islTicks'].forEach(function (id) { $(id).hidden = false; });
-    var pd = ymd(p.payday), wm = ymd(p.month);
+    var pd = ymd(p.payday);
     var days = Math.max(0, Math.round((pd - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 864e5));
-    $('islTitle').textContent = 'Зарплата ' + dayMon(pd);
-    $('islSum').textContent = '≈ ' + M(p.net);
-    $('islSumSr').textContent = 'Примерно ' + M(p.net) + ' на руки';
-    $('islNote').textContent = 'на руки · ' +
-      (days === 0 ? 'сегодня' : 'через ' + days + ' ' + plural(days, 'день', 'дня', 'дней'));
-
-    /* Шкала: отработано / впереди (на руки), метка — прошлая выплата (decisions №45) */
-    var base = Math.max(sal > 0 ? sal : 0, p.net) * 1.15 || 1;
-    var doneNet = p.earned > 0 ? p.net * p.done.earned / p.earned : 0;
-    $('islD').style.width = (doneNet / base * 100).toFixed(2) + '%';
-    $('islP').style.width = ((p.net - doneNet) / base * 100).toFixed(2) + '%';
-    var mk = $('islMk');
-    mk.hidden = !(sal > 0);
-    mk.style.left = (Math.min(sal, base) / base * 100).toFixed(2) + '%';
-    $('islMkT').textContent = prev.getDate() + ' ' + MON_SHORT[prev.getMonth()];
-    var diff = $('islDiff');
-    diff.hidden = !(sal > 0);
-    if (sal > 0) {
-      var dlt = p.net - sal;
-      diff.textContent = (Math.abs(dlt) < 0.5 ? '= ' : (dlt < 0 ? '−' : '+') + M(Math.abs(dlt)) + ' к ') + dayMon(prev) + ' (' + M(sal) + ')';
-    }
-
-    /* Смены столбиками: высота — часы (4 ч = 100%), будущие пунктиром */
-    $('islShH').textContent = MON_IN[wm.getMonth()].charAt(0).toUpperCase() + MON_IN[wm.getMonth()].slice(1) + ' · ' +
-      p.count + ' ' + plural(p.count, 'смена', 'смены', 'смен') + ' · ' + hrs(p.hours);
-    var items = data.shifts.filter(function (x) { return x.month === p.month; });
-    /* один столбик на день: смены одного дня складываются (decisions №58) */
-    var dayBars = [];
-    items.forEach(function (x) {
-      var last = dayBars[dayBars.length - 1];
-      if (last && last.date === x.date) { last.hours += x.hours; last.future = last.future && x.future; }
-      else dayBars.push({ date: x.date, hours: x.hours, future: x.future });
-    });
-    var tk = $('islTicks');
-    tk.textContent = '';
-    var maxH = Math.max(4, Math.max.apply(null, dayBars.map(function (x) { return x.hours; }).concat([0])));
-    tk.className = 'ticks' + (dayBars.length > 16 ? ' many' : '');
-    dayBars.forEach(function (x) {
-      var d = el('div', 'tk' + (x.future ? ' p' : ''));
-      var i = el('i');
-      i.style.height = Math.min(100, x.hours / maxH * 100) + '%';
-      i.appendChild(el('b', null, String(Math.round(x.hours * 100) / 100).replace('.', ',')));
-      d.appendChild(i);
-      d.appendChild(el('span', null, String(ymd(x.date).getDate())));
-      tk.appendChild(d);
-    });
-    tk.hidden = !dayBars.length;
-
-    /* Пометки */
-    var fl = $('islFlags'); fl.textContent = '';
-    if (data.unrecognized) fl.appendChild(el('p', null, 'Не распознано: ' + data.unrecognized));
-    fl.hidden = !fl.children.length;
+    $('islTitle').textContent = dayMon(pd) + ' придёт';
+    $('islDays').textContent = days === 0 ? 'сегодня' : 'через ' + days + ' ' + plural(days, 'день', 'дня', 'дней');
+    $('islSum').textContent = '≈ ' + M(p.total);
+    $('islSumSr').textContent = 'Примерно ' + M(p.total) + ' на руки' + (p.her ? ' на двоих' : '');
+    /* Полоса итога: моё заработанное, Дашино заработанное, впереди */
+    function doneOf(x) { return x && x.earned > 0 ? x.net * x.done.earned / x.earned : 0; }
+    var dm = doneOf(p.me), dh = doneOf(p.her), ahead = Math.max(0, p.total - dm - dh);
+    $('eMe').style.flex = String(dm); $('eHer').style.flex = String(dh); $('eP').style.flex = String(ahead);
+    $('eDone').textContent = M(dm + dh); $('eAhead').textContent = M(ahead);
+    /* Карточки */
+    if (!p.her) front = 'me';
+    $('islTabs').hidden = !p.her;
+    var stack = $('islStack');
+    stack.textContent = '';
+    var me = personCard('me', p.me, data.shifts, state.inputs.sal);
+    var her = p.her ? personCard('her', p.her, data.her.shifts, state.inputs.par) : null;
+    if (her) { (front === 'her' ? me : her).classList.add('back'); stack.appendChild(her); }
+    (front === 'her' && her ? her : me).classList.add('front');
+    stack.appendChild(me);
+    tabsOn(front);
   }
+  function tabsOn(k) {
+    Array.prototype.forEach.call($('islTabs').querySelectorAll('button'), function (b) {
+      b.classList.toggle('on', b.dataset.k === k); b.setAttribute('aria-pressed', b.dataset.k === k ? 'true' : 'false');
+    });
+  }
+  /* «Накрытие» (№56): задняя карточка выезжает справа и ложится поверх, передняя отступает назад */
+  var swapBusy = false;
+  function swapCards(to) {
+    var st = $('islStack'), f = st.querySelector('.front'), b = st.querySelector('.back');
+    if (!f || !b || swapBusy || (to && f.dataset.k === to)) return;
+    swapBusy = true; front = b.dataset.k; tabsOn(front);
+    function done() { f.classList.replace('front', 'back'); b.classList.replace('back', 'front'); f.style.cssText = ''; b.style.cssText = ''; swapBusy = false; }
+    if (MO.reduced() || !f.animate) { done(); return; }
+    f.style.transition = 'none'; b.style.transition = 'none'; b.style.zIndex = 3;
+    var a1 = b.animate([{ transform: 'translateX(110%) rotate(6deg)' }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.34,1.2,.5,1)' });
+    var a2 = f.animate([{ transform: 'none' }, { transform: 'translate(14px,-10px) scale(.96)', opacity: .9 }], { duration: 420, easing: 'ease-out', fill: 'forwards' });
+    a1.onfinish = function () { a2.cancel(); done(); };
+  }
+  Array.prototype.forEach.call($('islTabs').querySelectorAll('button'), function (b) {
+    b.addEventListener('click', function () { swapCards(b.dataset.k); });
+  });
+  (function () {
+    var st = $('islStack'), x0 = null, y0 = 0;
+    st.addEventListener('pointerdown', function (e) { x0 = e.clientX; y0 = e.clientY; });
+    st.addEventListener('pointerup', function (e) {
+      if (x0 === null) return;
+      var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) swapCards();
+    });
+    st.addEventListener('pointercancel', function () { x0 = null; });
+    st.addEventListener('click', function (e) { var c = e.target.closest('.card'); if (c && c.classList.contains('back')) swapCards(); });
+  })();
 
   /* Плашка 5-го: «Подставить» в «Моя зарплата» (decisions №40) */
   function renderBanner() {
@@ -486,12 +535,13 @@
   function renderShifts() { renderPill(); renderBanner(); if (islOpen) renderIsland(); if (typeof ptrDone === 'function') ptrDone(); }
 
   /* Островок: открыть / закрыть */
-  function islParts() { return Array.prototype.slice.call($('isl').querySelectorAll('.st, .x')); }
+  function islParts() { return Array.prototype.slice.call($('isl').querySelectorAll('.st')); }
   function islOpts() {
+    var fc = $('islStack').querySelector('.front');
     return { pill: $('pill'), src: $('pillV'), isl: $('isl'), dim: $('islDim'), parts: islParts(),
-      sum: $('islSum'), to: (next() || { net: 0 }).net, fmt: function (v) { return next() ? '≈ ' + M(v) : '—'; },
-      bars: Array.prototype.slice.call($('islTicks').querySelectorAll('i')),
-      fills: [$('islD'), $('islP')], marker: $('islMk') };
+      sum: $('islSum'), to: (pair() || { total: 0 }).total, fmt: function (v) { return pair() ? '≈ ' + M(v) : '—'; },
+      bars: fc ? Array.prototype.slice.call(fc.querySelectorAll('.bars i')) : [],
+      fills: [$('eTr'), fc ? fc.querySelector('.bul .d') : null], marker: fc ? fc.querySelector('.bul .mk') : null };
   }
   function openIsl() {
     if (islOpen) return;
@@ -519,7 +569,7 @@
     var url = SH.requestUrl(sh.url, sh.token);
     if (!url) { shErr = 'Адрес в настройках должен начинаться с https://'; renderShifts(); return; }
     if (navigator.onLine === false) { shErr = SH.errorText({ offline: true }); renderShifts(); return; }
-    var before = next() ? next().net : null;
+    var before = pair() ? pair().total : null;
     shBusy = true; shErr = ''; renderShifts();
     var timedOut = false;
     ctrl = window.AbortController ? new AbortController() : null;
@@ -535,9 +585,9 @@
       if (!data) throw { bad: true };
       state.shifts.cache = data;
       showSaveError(S.save(storage, state));
-      var now = next() ? next().net : null;
+      var now = pair() ? pair().total : null;
       if (now !== null && before !== null && Math.round(now) !== Math.round(before)) {
-        MO.count($('pillT'), before, now, function (v) { var p = ymd(next().payday); return p.getDate() + ' ' + MON_SHORT[p.getMonth()] + ' · ' + M(v); }, 600, 0);
+        MO.count($('pillT'), before, now, function (v) { var p = ymd(pair().payday); return p.getDate() + ' ' + MON_SHORT[p.getMonth()] + ' · ' + M(v); }, 600, 0);
         MO.bump($('pill'), true);
       }
     }).catch(function (e) {

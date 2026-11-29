@@ -139,12 +139,23 @@
     };
   }
 
+  /* Часть 8 «на двоих» (docs/spec-pair.md): мой ответ как раньше + her — тот же расчёт по календарю Даши.
+     herEvents = null (календарь не подключён или ошибка) → her: null, моя часть не ломается. */
+  function summarizePair(meEvents, herEvents, opts) {
+    var r = summarize(meEvents, opts);
+    var her = null;
+    if (Array.isArray(herEvents)) { try { her = summarize(herEvents, opts); delete her.updatedAt; } catch (e) { her = null; } }
+    r.her = her;
+    return r;
+  }
+
   /* ---- Приложение: проверка ответа, настройки, кеш, плашка ---- */
   var RE_MONTH = /^\d{4}-\d{2}$/, RE_DATE = /^\d{4}-\d{2}-\d{2}$/, RE_TIME = /^\d{2}:\d{2}$/;
   function part(x) { x = isObj(x) ? x : {}; return { hours: num(x.hours), earned: num(x.earned) }; }
 
   /* Ответ webhook или сохранённый кеш → чистый объект; что-то не так → null */
-  function normalizeResult(j) {
+  function normalizeResult(j, inner) {
+    if (inner && isObj(j) && !j.updatedAt) j = Object.assign({}, j, { updatedAt: new Date(0).toISOString() });
     if (!isObj(j) || !Array.isArray(j.periods) || !Array.isArray(j.shifts)) return null;
     if (typeof j.updatedAt !== 'string' || isNaN(new Date(j.updatedAt))) return null;
     var periods = j.periods.filter(function (p) {
@@ -162,8 +173,11 @@
         title: String(x.title == null ? '' : x.title).slice(0, MAX_TITLE), future: !!x.future,
         mismatch: typeof x.mismatch === 'number' && isFinite(x.mismatch) ? x.mismatch : null };
     });
-    return { v: 1, updatedAt: new Date(j.updatedAt).toISOString(), rate: num(j.rate) || DEFAULT_RATE,
+    var r = { v: 1, updatedAt: new Date(j.updatedAt).toISOString(), rate: num(j.rate) || DEFAULT_RATE,
       unrecognized: Math.max(0, Math.round(num(j.unrecognized))), periods: periods, shifts: shifts };
+    if (inner) { delete r.updatedAt; return r; }
+    r.her = isObj(j.her) ? normalizeResult(j.her, true) : null; /* старый кеш без Даши читается как her: null */
+    return r;
   }
 
   /* Часть хранилища: { url, token, cache, offered } */
@@ -181,6 +195,21 @@
   function nextPeriod(data) {
     if (!data) return null;
     return data.periods.filter(function (p) { return !p.paid; })[0] || null;
+  }
+  /* Итог «на двоих» (spec-pair §2–3): окно — ближайшая будущая моя выплата (5-е);
+     Дашина входит, если её выплата в тот же день. Доли — только когда есть оба, в сумме 100. */
+  function pairOf(data) {
+    var me = nextPeriod(data);
+    if (!me) return null;
+    var her = data.her ? data.her.periods.filter(function (p) { return !p.paid && p.payday === me.payday; })[0] || null : null;
+    var total = r2(me.net + (her ? her.net : 0));
+    var shares = null;
+    if (her && total > 0) {
+      var a = Math.round(me.net / total * 100), b = 100 - a;
+      shares = { me: a, her: b };
+    }
+    return { payday: me.payday, total: total, me: me, her: her, shares: shares,
+      earned: r2(me.net * (me.earned > 0 ? me.done.earned / me.earned : 0) + (her && her.earned > 0 ? her.net * her.done.earned / her.earned : 0)) };
   }
   /* Плашка 5-го: выплата, пришедшая в начале месяца Ostly cycleId, если её ещё не предлагали.
      Показывается только неделю после выплаты (5–11-е), чтобы не предлагать давно вписанную зарплату. */
@@ -232,7 +261,7 @@
   var Shifts = {
     TZ: TZ, DEFAULT_RATE: DEFAULT_RATE, PAYDAY: PAYDAY,
     parseTitle: parseTitle, london: london, range: range, net: net, paydayOf: paydayOf,
-    summarize: summarize, normalizeResult: normalizeResult, normalizeState: normalizeState,
+    summarize: summarize, summarizePair: summarizePair, pairOf: pairOf, normalizeResult: normalizeResult, normalizeState: normalizeState,
     nextPeriod: nextPeriod, bannerFor: bannerFor,
     splitUrl: splitUrl, requestUrl: requestUrl, errorText: errorText
   };

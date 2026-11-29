@@ -33,7 +33,7 @@ svg.i{width:22px;height:22px;flex:0 0 22px;fill:none;stroke:currentColor;stroke-
 /* Большая карточка «На продукты» */
 .hero{background:var(--hero);color:var(--herofg);border-radius:28px;padding:16px 20px 18px;position:relative;overflow:hidden;isolation:isolate}
 /* Фактура мятой бумаги: шум SVG с рельефным светом, без картинок-файлов */
-.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:var(--paperop);mix-blend-mode:var(--paperblend);
+.hero::before,.island.pair .total::before,.island.pair .card::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:var(--paperop);mix-blend-mode:var(--paperblend);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='4' seed='7'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='3'%3E%3CfeDistantLight azimuth='45' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");background-size:cover}
 .hero .lbl{font-size:18px;font-weight:500;letter-spacing:1px}
 .hero .big{display:block;font-size:clamp(72px,24vw,104px);line-height:.95;margin:4px 0}
@@ -260,3 +260,64 @@ input.txt{font:600 17px Manrope,-apple-system,system-ui,sans-serif;text-align:le
 .ptr span:empty{display:none}
 .ptr.back{transition:transform .3s cubic-bezier(.34,1.3,.5,1),opacity .3s}
 .ptr.busy svg{animation:spin .8s linear infinite}
+
+/* ---- Плашка «на двоих», вариант Б (часть 8, decisions №55–60; эталон previews/dasha8.html №1) ---- */
+.island.pair{background:none;color:var(--fg);padding:0;box-shadow:none;border-radius:24px;display:flex;flex-direction:column;gap:10px}
+.island.pair .total{border-radius:24px 24px 8px 8px;background:var(--card);color:var(--fg);padding:14px 18px;position:relative;isolation:isolate;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.island.pair .total::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:var(--paperop);mix-blend-mode:var(--paperblend);border-radius:inherit}
+.island.pair .total .x{top:4px;right:4px;color:var(--mute)}
+.island.pair .total .lbl{font-size:14px;letter-spacing:1px;font-weight:500}
+.island.pair .days{font-size:12px;font-weight:700;color:var(--mute);margin-left:6px}
+.island.pair .total .sum{display:block;font-size:clamp(46px,14vw,54px);line-height:.95;margin:4px 0 0}
+.island.pair .earn{margin-top:12px}
+.island.pair .earn[hidden]{display:none}
+.island.pair .earn .tr{height:12px;border-radius:6px;display:flex;overflow:hidden;background:color-mix(in srgb,var(--fg) 10%,transparent);transform-origin:left}
+.island.pair .earn .dm{background:var(--hero)}.island.pair .earn .dh{background:var(--t1)}
+.island.pair .earn .p{background:repeating-linear-gradient(135deg,var(--mute) 0 3px,transparent 3px 7px);opacity:.7}
+.island.pair .earn .l{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;margin-top:6px;color:var(--mute)}
+.island.pair .earn .l b{color:var(--fg)}
+.island.pair .sh-status{margin:8px 0 0;font-size:12px;font-weight:600;color:var(--mute);opacity:1}
+.island.pair .sh-status.bad{color:var(--warn);font-weight:800}
+.island.pair .tabs{display:flex;gap:6px;margin-bottom:-6px;position:relative;z-index:3;padding-left:6px}
+.island.pair .tabs[hidden]{display:none}
+.island.pair .tabs button{-webkit-appearance:none;appearance:none;border:0;min-height:44px;padding:0 14px 6px 8px;border-radius:14px 14px 0 0;cursor:pointer;
+  display:flex;align-items:center;gap:8px;font:700 14px Oswald,'Arial Narrow',sans-serif;letter-spacing:1px;text-transform:uppercase;transition:transform .3s,opacity .3s}
+.island.pair .tabs button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.island.pair .mono{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 13px Oswald,sans-serif;letter-spacing:0;border:1.6px solid currentColor}
+.island.pair .tabs .me{background:var(--hero);color:var(--herofg)}
+.island.pair .tabs .her{background:var(--t1);color:var(--t1fg)}
+.island.pair .tabs button.on .mono{background:currentColor}
+.island.pair .tabs .me.on .mono b{color:var(--hero)}.island.pair .tabs .her.on .mono b{color:var(--t1)}
+.island.pair .tabs button:not(.on){opacity:.6;transform:translateY(5px)}
+.island.pair .stack{display:grid;touch-action:pan-y}
+.island.pair .card{grid-area:1/1;border-radius:8px 8px 22px 22px;padding:14px 18px 16px;position:relative;isolation:isolate;
+  transition:transform .45s cubic-bezier(.34,1.2,.5,1),opacity .3s}
+.island.pair .card::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:var(--paperop);mix-blend-mode:var(--paperblend);border-radius:inherit}
+.island.pair .card.me{background:var(--hero);color:var(--herofg)}
+.island.pair .card.her{background:var(--t1);color:var(--t1fg)}
+.island.pair .card.front{z-index:2}
+.island.pair .card.back{z-index:1;transform:translate(14px,-10px) scale(.96);opacity:.9;cursor:pointer}
+.island.pair .card .nm{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.island.pair .card .hrs{font-size:13px;font-weight:800}
+.island.pair .card .tag{font:800 12px Manrope,sans-serif;padding:3px 9px;border-radius:9px;border:1.5px solid currentColor;white-space:nowrap}
+.island.pair .card .tag:empty{display:none}
+.island.pair .card .sum{font-size:clamp(42px,13vw,50px);line-height:1;margin:6px 0 2px}
+.island.pair .bul{position:relative;margin:10px 0 26px}
+.island.pair .bul .tr{height:12px;border-radius:6px;background:color-mix(in srgb,currentColor 16%,transparent);display:flex;overflow:hidden}
+.island.pair .bul .d{background:currentColor;transform-origin:left}
+.island.pair .bul .p{background:repeating-linear-gradient(135deg,currentColor 0 3px,transparent 3px 7px)}
+.island.pair .bul .mk{position:absolute;top:-5px;height:22px;width:2.5px;border-radius:2px;background:currentColor}
+.island.pair .bul .mk[hidden]{display:none}
+.island.pair .bul .mk span{position:absolute;top:24px;transform:translateX(-50%);left:1px;white-space:nowrap;font-size:11px;font-weight:700}
+.island.pair .bul .mk.r span{transform:translateX(-100%)}
+.island.pair .bul .mk.l span{transform:none}
+.island.pair .bars{display:flex;gap:4px;align-items:flex-end;height:74px;padding-top:14px}
+.island.pair .bars.many{gap:2px}
+.island.pair .bars .k{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.island.pair .bars .k i{width:100%;border-radius:5px 5px 2px 2px;background:currentColor;position:relative;min-height:3px;transform-origin:bottom}
+.island.pair .bars .k.p i{background:transparent;border:1.5px dashed currentColor}
+.island.pair .bars .k i b{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font:700 10px Oswald,sans-serif;white-space:nowrap}
+.island.pair .bars .k span{font-size:10px;font-weight:700;line-height:1;opacity:.85}
+.island.pair .bars.many .k i b{display:none}
+.island.pair .bars.many .k:nth-child(even) span{visibility:hidden}
+.island.pair .empty{font-size:13px;font-weight:600;opacity:.85;margin:4px 0 0}

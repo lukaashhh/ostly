@@ -116,17 +116,21 @@ document.getElementById('touchIcon').href='icons/icon-'+p+'-180.png';})();
 <!-- Будущая зарплата: раскрывается из пилюли (decisions №37–39, ТЗ части 7 §6–7) -->
 <div class="ptr" id="ptr" aria-hidden="true"><svg class="i"><use href="#i-sync"/></svg><span id="ptrT"></span></div>
 <div class="dim" id="islDim" hidden></div>
-<section class="island paper" id="isl" role="dialog" aria-modal="true" aria-labelledby="islTitle" hidden>
-  <button class="icbtn x" id="islClose" type="button" aria-label="Закрыть"><svg class="i"><use href="#i-close"/></svg></button>
-  <div class="st"><span class="lbl D" id="islTitle">Зарплата</span></div>
-  <div class="st"><b class="big D" id="islSum" aria-hidden="true">£0</b><span class="sr" id="islSumSr"></span></div>
-  <div class="st"><div class="note" id="islNote"></div></div>
-  <div class="st"><div class="scale" id="islScale" aria-hidden="true"><div class="tr"><div class="d" id="islD"></div><div class="p" id="islP"></div></div><div class="mk" id="islMk"><span id="islMkT"></span></div></div></div>
-  <div class="st"><div class="diff" id="islDiff"></div></div>
-  <div class="st"><div class="sh-h" id="islShH"></div></div>
-  <div class="st"><div class="ticks" id="islTicks" aria-hidden="true"></div></div>
-  <div class="st"><div class="flags" id="islFlags"></div></div>
-  <div class="st"><div class="srow"><p class="sh-status" id="islStatus" role="status"></p><button class="btn small sr" id="islRefresh" type="button"><svg class="i"><use href="#i-sync"/></svg>Обновить</button></div></div>
+<section class="island pair" id="isl" role="dialog" aria-modal="true" aria-labelledby="islTitle" hidden>
+  <!-- Плашка «на двоих», вариант Б (decisions №55–60, docs/spec-pair.md) -->
+  <div class="total paper st">
+    <button class="icbtn x" id="islClose" type="button" aria-label="Закрыть"><svg class="i"><use href="#i-close"/></svg></button>
+    <span class="lbl D" id="islTitle">Будущая зарплата</span><small class="days" id="islDays"></small>
+    <b class="sum D" id="islSum" aria-hidden="true">£0</b><span class="sr" id="islSumSr"></span>
+    <div class="earn" id="islEarn" aria-hidden="true"><div class="tr" id="eTr"><div class="dm" id="eMe"></div><div class="dh" id="eHer"></div><div class="p" id="eP"></div></div>
+      <div class="l"><span>уже заработано <b id="eDone"></b></span><span>впереди <b id="eAhead"></b></span></div></div>
+    <p class="sh-status" id="islStatus" role="status"></p>
+    <button class="sr" id="islRefresh" type="button">Обновить смены</button>
+  </div>
+  <div class="st" id="islPair">
+    <div class="tabs" id="islTabs"><button class="me on" type="button" data-k="me" aria-pressed="true"><span class="mono"><b>Л</b></span>Я</button><button class="her" type="button" data-k="her" aria-pressed="false"><span class="mono"><b>Д</b></span>Даша</button></div>
+    <div class="stack" id="islStack"></div>
+  </div>
 </section>
 
 <!-- Плашка «Есть обновление» -->
