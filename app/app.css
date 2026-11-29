@@ -262,6 +262,7 @@ input.txt{font:600 17px Manrope,-apple-system,system-ui,sans-serif;text-align:le
 .ptr.busy svg{animation:spin .8s linear infinite}
 
 /* ---- Плашка «на двоих», вариант Б (часть 8, decisions №55–60; эталон previews/dasha8.html №1) ---- */
+.island.pair[hidden]{display:none}
 .island.pair{background:none;color:var(--fg);padding:0;box-shadow:none;border-radius:24px;display:flex;flex-direction:column;gap:10px}
 .island.pair .total{border-radius:24px 24px 8px 8px;background:var(--card);color:var(--fg);padding:14px 18px;position:relative;isolation:isolate;box-shadow:0 18px 50px rgba(0,0,0,.3)}
 .island.pair .total::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:var(--paperop);mix-blend-mode:var(--paperblend);border-radius:inherit}
