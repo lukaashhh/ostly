@@ -1,7 +1,7 @@
 /* Остаток на продукты — работа без интернета (часть 5).
    Все файлы приложения кладутся в память телефона при установке.
    ВАЖНО: после любой правки файлов увеличь VERSION, иначе телефон не узнает об обновлении. */
-var VERSION = 'ostatok-v10';
+var VERSION = 'ostatok-v11';
 var FILES = [
   './', 'index.html', 'app.css', 'themes.css', 'calc.js', 'shifts.js', 'store.js', 'motion.js', 'ui.js',
   'manifest.webmanifest', 'privacy.html',
@@ -12,7 +12,11 @@ var FILES = [
 ];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(FILES); }));
+  /* cache: 'reload' — брать файлы с сайта, а не из памяти браузера (GitHub Pages разрешает хранить копию 10 минут,
+     и без этого новая версия могла сохранить старые файлы) */
+  e.waitUntil(caches.open(VERSION).then(function (c) {
+    return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); }));
+  }));
   /* Новая версия ждёт, пока владелец не нажмёт «Обновить» (кроме самой первой установки). */
 });
 
