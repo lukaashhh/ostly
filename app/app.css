@@ -263,7 +263,7 @@ input.txt{font:600 17px Manrope,-apple-system,system-ui,sans-serif;text-align:le
 
 /* ---- Плашка «на двоих», вариант Б (часть 8, decisions №55–60; эталон previews/dasha8.html №1) ---- */
 .island.pair[hidden]{display:none}
-.island.pair{background:none;color:var(--fg);padding:0;box-shadow:none;border-radius:24px;display:flex;flex-direction:column;gap:10px}
+.island.pair{background:none;color:var(--fg);padding:0;overflow-x:hidden;box-shadow:none;border-radius:24px;display:flex;flex-direction:column;gap:10px}
 .island.pair .total{border-radius:24px 24px 8px 8px;background:var(--card);color:var(--fg);padding:14px 18px;position:relative;isolation:isolate;box-shadow:0 18px 50px rgba(0,0,0,.3)}
 .island.pair .total::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:var(--paperop);mix-blend-mode:var(--paperblend);border-radius:inherit}
 .island.pair .total .x{top:4px;right:4px;color:var(--mute)}
@@ -273,7 +273,7 @@ input.txt{font:600 17px Manrope,-apple-system,system-ui,sans-serif;text-align:le
 .island.pair .earn{margin-top:12px}
 .island.pair .earn[hidden]{display:none}
 .island.pair .earn .tr{height:12px;border-radius:6px;display:flex;overflow:hidden;background:color-mix(in srgb,var(--fg) 10%,transparent);transform-origin:left}
-.island.pair .earn .dm{background:var(--hero)}.island.pair .earn .dh{background:var(--t1)}
+.island.pair .earn .dm{background:var(--hero)}.island.pair .earn .dh{background:var(--her)}
 .island.pair .earn .p{background:repeating-linear-gradient(135deg,var(--mute) 0 3px,transparent 3px 7px);opacity:.7}
 .island.pair .earn .l{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;margin-top:6px;color:var(--mute)}
 .island.pair .earn .l b{color:var(--fg)}
@@ -286,16 +286,16 @@ input.txt{font:600 17px Manrope,-apple-system,system-ui,sans-serif;text-align:le
 .island.pair .tabs button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .island.pair .mono{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 13px Oswald,sans-serif;letter-spacing:0;border:1.6px solid currentColor}
 .island.pair .tabs .me{background:var(--hero);color:var(--herofg)}
-.island.pair .tabs .her{background:var(--t1);color:var(--t1fg)}
+.island.pair .tabs .her{background:var(--her);color:var(--herfg)}
 .island.pair .tabs button.on .mono{background:currentColor}
-.island.pair .tabs .me.on .mono b{color:var(--hero)}.island.pair .tabs .her.on .mono b{color:var(--t1)}
+.island.pair .tabs .me.on .mono b{color:var(--hero)}.island.pair .tabs .her.on .mono b{color:var(--her)}
 .island.pair .tabs button:not(.on){opacity:.6;transform:translateY(5px)}
 .island.pair .stack{display:grid;touch-action:pan-y}
 .island.pair .card{grid-area:1/1;border-radius:8px 8px 22px 22px;padding:14px 18px 16px;position:relative;isolation:isolate;
   transition:transform .45s cubic-bezier(.34,1.2,.5,1),opacity .3s}
 .island.pair .card::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:var(--paperop);mix-blend-mode:var(--paperblend);border-radius:inherit}
 .island.pair .card.me{background:var(--hero);color:var(--herofg)}
-.island.pair .card.her{background:var(--t1);color:var(--t1fg)}
+.island.pair .card.her{background:var(--her);color:var(--herfg)}
 .island.pair .card.front{z-index:2}
 .island.pair .card.back{z-index:1;transform:translate(14px,-10px) scale(.96);opacity:.9;cursor:pointer}
 .island.pair .card .nm{display:flex;justify-content:space-between;align-items:center;gap:8px}

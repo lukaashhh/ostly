@@ -9,6 +9,7 @@
   --acc:#242423; --acctext:#242423;
   --hero:#242423; --herofg:#EBC3B9;
   --t1:#EBC3B9; --t1fg:#242423; --t2:#C5B8B9; --t2fg:#242423;
+  --her:#EBC3B9; --herfg:#242423; /* карточка Даши (часть 8) */
   --icbg:#EBC3B9; --icfg:#242423;
   --warn:#B83A2E; --warnbg:#FBEAE6;
   --bartr:rgba(235,195,185,.2); --barf:#EBC3B9;
@@ -22,6 +23,7 @@
   --acc:#EBC3B9; --acctext:#EBC3B9;
   --hero:#EBC3B9; --herofg:#242423;
   --t1:#C5B8B9; --t1fg:#242423; --t2:#2F2F2E; --t2fg:#EBC3B9;
+  --her:#C5B8B9; --herfg:#242423;
   --icbg:#3C3B3A; --icfg:#EBC3B9;
   --warn:#F08A7E; --warnbg:#3A2624;
   --bartr:rgba(36,36,35,.15); --barf:#242423;
@@ -35,6 +37,7 @@
   --acc:#CC6117; --acctext:#A34A0E;
   --hero:#0D2344; --herofg:#F9E6D4;
   --t1:#CC6117; --t1fg:#FFF4EA; --t2:#FDF3EA; --t2fg:#0D2344;
+  --her:#A34A0E; --herfg:#FFF4EA; /* темнее плитки: мелкий текст ≥ 4.5 */
   --icbg:#F9E6D4; --icfg:#A34A0E;
   --warn:#B23A3A; --warnbg:#FBE3DC;
   --bartr:rgba(249,230,212,.08); --barf:#CC6117;
@@ -48,6 +51,7 @@
   --acc:#CC6117; --acctext:#E8803A;
   --hero:#F9E6D4; --herofg:#0D2344;
   --t1:#CC6117; --t1fg:#FFF4EA; --t2:#16305A; --t2fg:#F9E6D4;
+  --her:#A34A0E; --herfg:#FFF4EA; /* темнее плитки: мелкий текст ≥ 4.5 */
   --icbg:#0D2344; --icfg:#E8803A;
   --warn:#FF9B8A; --warnbg:#2A2540;
   --bartr:rgba(13,35,68,.15); --barf:#A34A0E;

@@ -554,21 +554,24 @@
       bars: fc ? Array.prototype.slice.call(fc.querySelectorAll('.bars i')) : [],
       fills: [$('eTr'), fc ? fc.querySelector('.bul .d') : null], marker: fc ? fc.querySelector('.bul .mk') : null };
   }
-  function openIsl() {
+  function openIsl(kb) {
     if (islOpen) return;
     islOpen = true;
     renderIsland();
     MO.openIsland(islOpts());
     renderPill();
-    $('islClose').focus({ preventScroll: true });
+    /* фокус на крестик — только с клавиатуры/VoiceOver; от пальца на iPhone рисовалась рамка */
+    if (kb) $('islClose').focus({ preventScroll: true });
+    else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
   function closeIsl() {
     if (!islOpen) return;
     islOpen = false;
     renderPill();
-    MO.closeIsland(islOpts(), function () { $('pill').focus({ preventScroll: true }); });
+    var back = $('isl').contains(document.activeElement); /* фокус был внутри (клавиатура) — вернуть на пилюлю */
+    MO.closeIsland(islOpts(), function () { if (back) $('pill').focus({ preventScroll: true }); });
   }
-  $('pill').addEventListener('click', function () { islOpen ? closeIsl() : openIsl(); });
+  $('pill').addEventListener('click', function (e) { islOpen ? closeIsl() : openIsl(e.detail === 0); }); /* detail 0 — Enter/пробел или VoiceOver */
   $('islClose').addEventListener('click', closeIsl);
   $('islDim').addEventListener('click', closeIsl);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && islOpen) closeIsl(); });
