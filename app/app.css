@@ -313,20 +313,20 @@ input.txt{font:600 17px Manrope,-apple-system,system-ui,sans-serif;text-align:le
 .island.pair .bul .mk span{position:absolute;top:24px;transform:translateX(-50%);left:1px;white-space:nowrap;font-size:11px;font-weight:700}
 .island.pair .bul .mk.r span{transform:translateX(-100%)}
 .island.pair .bul .mk.l span{transform:none}
-.island.pair .bars{display:flex;gap:4px;align-items:flex-end;height:74px;padding-top:14px}
-.island.pair .bars.small{gap:2px;height:62px;padding-top:12px}
-.island.pair .bars.small .k i{border-radius:3px 3px 1px 1px}
-.island.pair .bars.small .k i b{top:-12px;font-size:9px;letter-spacing:-.3px}
-.island.pair .bars.small .k span{font-size:9px;letter-spacing:-.3px}
-.island.pair .bars .k span{white-space:nowrap}
-.island.pair .bars.merged{height:84px}
-.island.pair .bars.merged .k span{height:2.1em;line-height:1.05} /* место на две строки у всех: основания столбиков на одной линии */
-.island.pair .bars .k span.rng{display:flex;flex-direction:column;align-items:center;line-height:1.05}
-.island.pair .bars .k span.rng small{font-size:inherit;font-weight:600;opacity:.6}
-.island.pair .bars .k span{font-variant-numeric:tabular-nums}
-.island.pair .bars .k{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
-.island.pair .bars .k i{width:100%;border-radius:5px 5px 2px 2px;background:currentColor;position:relative;min-height:3px;transform-origin:bottom}
-.island.pair .bars .k.p i{background:transparent;border:1.5px dashed currentColor}
-.island.pair .bars .k i b{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font:700 10px Oswald,sans-serif;white-space:nowrap}
-.island.pair .bars .k span{font-size:10px;font-weight:700;line-height:1;opacity:.85}
+.island.pair .mc{margin-top:2px}
+.island.pair .mc-i{font-size:12px;font-weight:700;min-height:18px;margin-bottom:8px;font-variant-numeric:tabular-nums;opacity:.85}
+.island.pair .mc-c{touch-action:none;cursor:pointer;padding-top:6px}
+.island.pair .mc-p{position:relative;height:68px;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;align-items:end;margin-right:28px}
+.island.pair .mc-g{position:absolute;left:0;right:-28px;height:0;border-top:1px dashed color-mix(in srgb,currentColor 25%,transparent)}
+.island.pair .mc-g span{position:absolute;right:0;top:-7px;font-size:10px;font-weight:700;line-height:1;opacity:.75}
+.island.pair .mc-a{position:absolute;left:0;right:0;height:0;border-top:1.5px dashed currentColor;opacity:.7}
+.island.pair .mc-d{height:100%;display:flex;align-items:flex-end;position:relative}
+.island.pair .mc-d i{display:block;width:100%;border-radius:3px 3px 1px 1px;background:currentColor;transform-origin:bottom;transition:opacity .2s}
+.island.pair .mc-d i.p{background:transparent;border:1.2px dashed currentColor}
+.island.pair .mc-d i.z{height:2px;opacity:.25;border-radius:1px}
+.island.pair .mc-c.sel .mc-d i:not(.z){opacity:.35}
+.island.pair .mc-c.sel .mc-d.on i{opacity:1}
+.island.pair .mc-d.today::after{content:"";position:absolute;left:50%;bottom:-6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+.island.pair .mc-x{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;margin:9px 28px 0 0;font-size:10px;font-weight:700;opacity:.8;font-variant-numeric:tabular-nums}
+.island.pair .mc-x span{text-align:center;white-space:nowrap;overflow:visible}
 .island.pair .empty{font-size:13px;font-weight:600;opacity:.85;margin:4px 0 0}

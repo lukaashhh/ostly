@@ -395,7 +395,61 @@
     });
     return days;
   }
-  function personCard(k, per, shifts, prevSal, maxH) {
+  /* График смен «как Экранное время» (выбор владельца 29.11): все дни месяца на своих местах, пустой день — черта,
+     шкала справа, пунктир — среднее за день со сменой, подписи 1·8·15·22·29.
+     Нажал или провёл пальцем — над графиком «14 ноября · 2 ч · ≈ £27» (доля «на руки» по часам). */
+  function monthChart(per, shifts) {
+    var wrap = el('div', 'mc');
+    var m = {}, list = dayList(per, shifts);
+    list.forEach(function (x) { m[ymd(x.date).getDate()] = x; });
+    var mon = ymd(per.month), last = new Date(mon.getFullYear(), mon.getMonth() + 1, 0).getDate();
+    var now = new Date(), today = now.getFullYear() === mon.getFullYear() && now.getMonth() === mon.getMonth() ? now.getDate() : 0;
+    var max = Math.max(4, Math.ceil(Math.max.apply(null, list.map(function (x) { return x.hours; }).concat([0]))));
+    if (max % 2) max++;
+    var avg = list.length ? per.hours / list.length : 0;
+    var info = el('div', 'mc-i');
+    function idle() { info.textContent = list.length ? 'в среднем ' + hrs(avg) + ' в день со сменой' : ''; }
+    idle();
+    wrap.appendChild(info);
+    var chart = el('div', 'mc-c'), plot = el('div', 'mc-p');
+    chart.setAttribute('aria-hidden', 'true');
+    plot.style.setProperty('--n', last);
+    [max, max / 2].forEach(function (g) {
+      var l = el('div', 'mc-g'); l.style.bottom = (g / max * 100) + '%'; l.appendChild(el('span', null, hrs(g))); plot.appendChild(l);
+    });
+    if (list.length) { var av = el('div', 'mc-a'); av.style.bottom = (avg / max * 100) + '%'; plot.appendChild(av); }
+    var cols = [];
+    for (var d = 1; d <= last; d++) {
+      var col = el('div', 'mc-d' + (d === today ? ' today' : '')), i = el('i'), x = m[d];
+      if (x) { i.style.height = Math.max(4, x.hours / max * 100) + '%'; if (x.future) i.className = 'p'; }
+      else i.className = 'z';
+      col.appendChild(i); plot.appendChild(col); cols.push(col);
+    }
+    chart.appendChild(plot);
+    var ax = el('div', 'mc-x'); ax.style.setProperty('--n', last);
+    for (d = 1; d <= last; d++) ax.appendChild(el('span', null, (d - 1) % 7 === 0 ? String(d) : ''));
+    chart.appendChild(ax);
+    wrap.appendChild(chart);
+    function pick(e) {
+      var r = plot.getBoundingClientRect(), k = Math.floor((e.clientX - r.left) / r.width * last) + 1;
+      if (k < 1 || k > last) return;
+      var x = m[k];
+      cols.forEach(function (c, j) { c.classList.toggle('on', j === k - 1 && !!x); });
+      chart.classList.toggle('sel', !!x);
+      if (!x) { idle(); return; }
+      var money = per.hours > 0 ? per.net * x.hours / per.hours : 0;
+      info.textContent = k + ' ' + MON_GEN[mon.getMonth()] + ' · ' + hrs(x.hours) + ' · ≈ ' + M(money) + (x.future ? ' · впереди' : '');
+    }
+    var down = false;
+    /* свой жест: не даём стопке карточек принять движение пальцем по графику за смахивание */
+    chart.addEventListener('pointerdown', function (e) { e.stopPropagation(); down = true; if (chart.setPointerCapture) chart.setPointerCapture(e.pointerId); pick(e); });
+    chart.addEventListener('pointermove', function (e) { if (down) { e.stopPropagation(); pick(e); } });
+    chart.addEventListener('pointerup', function (e) { e.stopPropagation(); down = false; });
+    chart.addEventListener('pointercancel', function () { down = false; });
+    chart.addEventListener('click', function (e) { e.stopPropagation(); });
+    return wrap;
+  }
+  function personCard(k, per, shifts, prevSal) {
     var c = el('div', 'card paper ' + k);
     c.dataset.k = k;
     var who = k === 'me' ? 'Я' : 'Даша';
@@ -425,35 +479,7 @@
     mk.appendChild(el('span', null, 'прошлая ' + M(prevSal)));
     bul.appendChild(mk); c.appendChild(bul);
     /* Столбики: один на день, смены дня сложены (№58, №60), будущие пунктиром */
-    var days = dayList(per, shifts).map(function (x) { var d = ymd(x.date); return { d: d, lab: [String(d.getDate())], hours: x.hours, future: x.future }; });
-    /* Больше 12 дней — соседние дни ПОДРЯД склеиваются по два («16–17», часы сложены), чтобы столбики были
-       крупные, как в карточке с меньшим числом смен. Дни через пропуск не склеиваются: подпись остаётся честной */
-    var merged = null;
-    if (days.length > 12) {
-      merged = [];
-      for (var j = 0; j < days.length; j++) {
-        var a1 = days[j], a2 = days[j + 1];
-        if (a2 && Math.round((a2.d - a1.d) / 864e5) === 1) {
-          merged.push({ lab: [a1.lab[0], a2.lab[0]], hours: a1.hours + a2.hours, future: a1.future && a2.future }); j++;
-        } else merged.push(a1);
-      }
-      days = merged;
-    }
-    maxH = Math.max(4, Math.max.apply(null, days.map(function (x) { return x.hours; }).concat([0]))); /* своя шкала: карточка заполнена ровно */
-    /* Один ряд; у каждого столбика число и часы. Больше 12 дней — мелкие столбики и подписи (просьба владельца);
-       у каждой карточки своя шкала по самому длинному столбику */
-    var bars = el('div', 'bars' + (days.length > 12 ? ' small' : '') + (merged ? ' merged' : ''));
-    bars.setAttribute('aria-hidden', 'true');
-    days.forEach(function (x) {
-      var e = el('div', 'k' + (x.future ? ' p' : '')), i = el('i');
-      i.style.height = Math.min(100, x.hours / maxH * 100) + '%';
-      i.appendChild(el('b', null, String(Math.round(x.hours * 100) / 100).replace('.', ',')));
-      var lb = el('span', x.lab.length > 1 ? 'rng' : null, x.lab[0]);
-      if (x.lab.length > 1) lb.appendChild(el('small', null, x.lab[1])); /* «16» над «17» */
-      e.appendChild(i); e.appendChild(lb);
-      bars.appendChild(e);
-    });
-    c.appendChild(bars);
+    c.appendChild(monthChart(per, shifts));
     return c;
   }
 
@@ -488,10 +514,8 @@
     $('islTabs').hidden = !p.her;
     var stack = $('islStack');
     stack.textContent = '';
-    var all = dayList(p.me, data.shifts).concat(p.her ? dayList(p.her, data.her.shifts) : []);
-    var maxH = Math.max(4, Math.max.apply(null, all.map(function (x) { return x.hours; }).concat([0])));
-    var me = personCard('me', p.me, data.shifts, state.inputs.sal, maxH);
-    var her = p.her ? personCard('her', p.her, data.her.shifts, state.inputs.par, maxH) : null;
+    var me = personCard('me', p.me, data.shifts, state.inputs.sal);
+    var her = p.her ? personCard('her', p.her, data.her.shifts, state.inputs.par) : null;
     if (her) { (front === 'her' ? me : her).classList.add('back'); stack.appendChild(her); }
     (front === 'her' && her ? her : me).classList.add('front');
     stack.appendChild(me);
@@ -575,7 +599,7 @@
     var fc = $('islStack').querySelector('.front');
     return { pill: $('pill'), src: $('pillV'), isl: $('isl'), dim: $('islDim'), parts: islParts(),
       sum: $('islSum'), to: (pair() || { total: 0 }).total, fmt: function (v) { return pair() ? '≈ ' + M(v) : '—'; },
-      bars: fc ? Array.prototype.slice.call(fc.querySelectorAll('.bars i')) : [],
+      bars: fc ? Array.prototype.slice.call(fc.querySelectorAll('.mc-d i:not(.z)')) : [],
       fills: [$('eTr'), fc ? fc.querySelector('.bul .d') : null], marker: fc ? fc.querySelector('.bul .mk') : null };
   }
   function openIsl(kb) {
