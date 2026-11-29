@@ -313,7 +313,13 @@ input.txt{font:600 17px Manrope,-apple-system,system-ui,sans-serif;text-align:le
 .island.pair .bul .mk.r span{transform:translateX(-100%)}
 .island.pair .bul .mk.l span{transform:none}
 .island.pair .bars{display:flex;gap:4px;align-items:flex-end;height:74px;padding-top:14px}
-.island.pair .bars.rows{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-auto-rows:60px;gap:22px 3px;height:auto}
+.island.pair .bars.small{gap:2px;height:62px;padding-top:12px}
+.island.pair .bars.small .k i{border-radius:3px 3px 1px 1px}
+.island.pair .bars.small .k i b{top:-12px;font-size:9px;letter-spacing:-.3px}
+.island.pair .bars.small .k span{font-size:9px;letter-spacing:-.3px}
+.island.pair .bars .k span{white-space:nowrap}
+.island.pair .bars.merged{gap:4px}
+.island.pair .bars.merged .k span{font-size:8px;letter-spacing:-.5px}
 .island.pair .bars .k{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
 .island.pair .bars .k i{width:100%;border-radius:5px 5px 2px 2px;background:currentColor;position:relative;min-height:3px;transform-origin:bottom}
 .island.pair .bars .k.p i{background:transparent;border:1.5px dashed currentColor}

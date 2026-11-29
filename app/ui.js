@@ -425,17 +425,27 @@
     mk.appendChild(el('span', null, 'прошлая ' + M(prevSal)));
     bul.appendChild(mk); c.appendChild(bul);
     /* Столбики: один на день, смены дня сложены (№58, №60), будущие пунктиром */
-    var days = dayList(per, shifts);
-    /* У каждого столбика всегда число и часы. Больше 12 дней — два ряда, чтобы подписи помещались;
+    var days = dayList(per, shifts).map(function (x) { return { lab: String(ymd(x.date).getDate()), hours: x.hours, future: x.future }; });
+    /* Больше 20 дней — соседние дни склеиваются по два: «1–2», часы складываются (просьба владельца) */
+    var merged = null;
+    if (days.length > 20) {
+      merged = [];
+      for (var j = 0; j < days.length; j += 2) {
+        var a1 = days[j], a2 = days[j + 1];
+        merged.push(a2 ? { lab: a1.lab + '–' + a2.lab, hours: a1.hours + a2.hours, future: a1.future && a2.future } : a1);
+      }
+      days = merged;
+      maxH = Math.max(maxH, Math.max.apply(null, days.map(function (x) { return x.hours; })));
+    }
+    /* Один ряд; у каждого столбика число и часы. Больше 12 дней — мелкие столбики и подписи (просьба владельца);
        масштаб общий для обеих карточек (maxH), 4 ч выглядят одинаково у меня и у Даши */
-    var bars = el('div', 'bars');
-    if (days.length > 12) { bars.classList.add('rows'); bars.style.setProperty('--n', Math.ceil(days.length / 2)); }
+    var bars = el('div', 'bars' + (days.length > 12 || merged ? ' small' : '') + (merged ? ' merged' : ''));
     bars.setAttribute('aria-hidden', 'true');
     days.forEach(function (x) {
       var e = el('div', 'k' + (x.future ? ' p' : '')), i = el('i');
       i.style.height = Math.min(100, x.hours / maxH * 100) + '%';
       i.appendChild(el('b', null, String(Math.round(x.hours * 100) / 100).replace('.', ',')));
-      e.appendChild(i); e.appendChild(el('span', null, String(ymd(x.date).getDate())));
+      e.appendChild(i); e.appendChild(el('span', null, x.lab));
       bars.appendChild(e);
     });
     c.appendChild(bars);
