@@ -318,8 +318,11 @@ input.txt{font:600 17px Manrope,-apple-system,system-ui,sans-serif;text-align:le
 .island.pair .bars.small .k i b{top:-12px;font-size:9px;letter-spacing:-.3px}
 .island.pair .bars.small .k span{font-size:9px;letter-spacing:-.3px}
 .island.pair .bars .k span{white-space:nowrap}
-.island.pair .bars.merged{gap:4px}
-.island.pair .bars.merged .k span{font-size:8px;letter-spacing:-.5px}
+.island.pair .bars.merged{height:84px}
+.island.pair .bars.merged .k span{height:2.1em;line-height:1.05} /* место на две строки у всех: основания столбиков на одной линии */
+.island.pair .bars .k span.rng{display:flex;flex-direction:column;align-items:center;line-height:1.05}
+.island.pair .bars .k span.rng small{font-size:inherit;font-weight:600;opacity:.6}
+.island.pair .bars .k span{font-variant-numeric:tabular-nums}
 .island.pair .bars .k{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
 .island.pair .bars .k i{width:100%;border-radius:5px 5px 2px 2px;background:currentColor;position:relative;min-height:3px;transform-origin:bottom}
 .island.pair .bars .k.p i{background:transparent;border:1.5px dashed currentColor}

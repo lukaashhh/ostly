@@ -425,27 +425,32 @@
     mk.appendChild(el('span', null, 'прошлая ' + M(prevSal)));
     bul.appendChild(mk); c.appendChild(bul);
     /* Столбики: один на день, смены дня сложены (№58, №60), будущие пунктиром */
-    var days = dayList(per, shifts).map(function (x) { return { lab: String(ymd(x.date).getDate()), hours: x.hours, future: x.future }; });
-    /* Больше 20 дней — соседние дни склеиваются по два: «1–2», часы складываются (просьба владельца) */
+    var days = dayList(per, shifts).map(function (x) { var d = ymd(x.date); return { d: d, lab: [String(d.getDate())], hours: x.hours, future: x.future }; });
+    /* Больше 12 дней — соседние дни ПОДРЯД склеиваются по два («16–17», часы сложены), чтобы столбики были
+       крупные, как в карточке с меньшим числом смен. Дни через пропуск не склеиваются: подпись остаётся честной */
     var merged = null;
-    if (days.length > 20) {
+    if (days.length > 12) {
       merged = [];
-      for (var j = 0; j < days.length; j += 2) {
+      for (var j = 0; j < days.length; j++) {
         var a1 = days[j], a2 = days[j + 1];
-        merged.push(a2 ? { lab: a1.lab + '–' + a2.lab, hours: a1.hours + a2.hours, future: a1.future && a2.future } : a1);
+        if (a2 && Math.round((a2.d - a1.d) / 864e5) === 1) {
+          merged.push({ lab: [a1.lab[0], a2.lab[0]], hours: a1.hours + a2.hours, future: a1.future && a2.future }); j++;
+        } else merged.push(a1);
       }
       days = merged;
-      maxH = Math.max(maxH, Math.max.apply(null, days.map(function (x) { return x.hours; })));
     }
+    maxH = Math.max(4, Math.max.apply(null, days.map(function (x) { return x.hours; }).concat([0]))); /* своя шкала: карточка заполнена ровно */
     /* Один ряд; у каждого столбика число и часы. Больше 12 дней — мелкие столбики и подписи (просьба владельца);
-       масштаб общий для обеих карточек (maxH), 4 ч выглядят одинаково у меня и у Даши */
-    var bars = el('div', 'bars' + (days.length > 12 || merged ? ' small' : '') + (merged ? ' merged' : ''));
+       у каждой карточки своя шкала по самому длинному столбику */
+    var bars = el('div', 'bars' + (days.length > 12 ? ' small' : '') + (merged ? ' merged' : ''));
     bars.setAttribute('aria-hidden', 'true');
     days.forEach(function (x) {
       var e = el('div', 'k' + (x.future ? ' p' : '')), i = el('i');
       i.style.height = Math.min(100, x.hours / maxH * 100) + '%';
       i.appendChild(el('b', null, String(Math.round(x.hours * 100) / 100).replace('.', ',')));
-      e.appendChild(i); e.appendChild(el('span', null, x.lab));
+      var lb = el('span', x.lab.length > 1 ? 'rng' : null, x.lab[0]);
+      if (x.lab.length > 1) lb.appendChild(el('small', null, x.lab[1])); /* «16» над «17» */
+      e.appendChild(i); e.appendChild(lb);
       bars.appendChild(e);
     });
     c.appendChild(bars);

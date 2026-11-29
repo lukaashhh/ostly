@@ -1,7 +1,7 @@
 /* Остаток на продукты — работа без интернета (часть 5).
    Все файлы приложения кладутся в память телефона при установке.
    ВАЖНО: после любой правки файлов увеличь VERSION, иначе телефон не узнает об обновлении. */
-var VERSION = 'ostatok-v17';
+var VERSION = 'ostatok-v18';
 var FILES = [
   './', 'index.html', 'app.css', 'themes.css', 'calc.js', 'shifts.js', 'store.js', 'motion.js', 'ui.js',
   'manifest.webmanifest', 'privacy.html',
