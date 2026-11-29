@@ -250,3 +250,13 @@ input.txt{font:600 17px Manrope,-apple-system,system-ui,sans-serif;text-align:le
 .banner .btns{margin-top:10px}
 .in.flash input{animation:flash 1.2s ease}
 @keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
+
+/* Потянуть вниз — обновить смены (decisions №62). Кнопка «Обновить» осталась только для VoiceOver */
+.island .btn.small.sr{min-height:0;min-width:0;padding:0;border:0}
+.ptr{position:fixed;z-index:15;top:max(8px,env(safe-area-inset-top));left:50%;height:36px;min-width:36px;padding:0 9px;border-radius:18px;
+  display:flex;align-items:center;justify-content:center;gap:6px;background:var(--hero);color:var(--herofg);font-size:13px;font-weight:700;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);transform:translate(-50%,-70px);opacity:0;pointer-events:none;white-space:nowrap}
+.ptr svg.i{width:18px;height:18px;flex-basis:18px}
+.ptr span:empty{display:none}
+.ptr.back{transition:transform .3s cubic-bezier(.34,1.3,.5,1),opacity .3s}
+.ptr.busy svg{animation:spin .8s linear infinite}

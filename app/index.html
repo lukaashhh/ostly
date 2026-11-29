@@ -114,6 +114,7 @@ document.getElementById('touchIcon').href='icons/icon-'+p+'-180.png';})();
 </main>
 
 <!-- Будущая зарплата: раскрывается из пилюли (decisions №37–39, ТЗ части 7 §6–7) -->
+<div class="ptr" id="ptr" aria-hidden="true"><svg class="i"><use href="#i-sync"/></svg><span id="ptrT"></span></div>
 <div class="dim" id="islDim" hidden></div>
 <section class="island paper" id="isl" role="dialog" aria-modal="true" aria-labelledby="islTitle" hidden>
   <button class="icbtn x" id="islClose" type="button" aria-label="Закрыть"><svg class="i"><use href="#i-close"/></svg></button>
@@ -125,7 +126,7 @@ document.getElementById('touchIcon').href='icons/icon-'+p+'-180.png';})();
   <div class="st"><div class="sh-h" id="islShH"></div></div>
   <div class="st"><div class="ticks" id="islTicks" aria-hidden="true"></div></div>
   <div class="st"><div class="flags" id="islFlags"></div></div>
-  <div class="st"><div class="srow"><p class="sh-status" id="islStatus" role="status"></p><button class="btn small" id="islRefresh" type="button"><svg class="i"><use href="#i-sync"/></svg>Обновить</button></div></div>
+  <div class="st"><div class="srow"><p class="sh-status" id="islStatus" role="status"></p><button class="btn small sr" id="islRefresh" type="button"><svg class="i"><use href="#i-sync"/></svg>Обновить</button></div></div>
 </section>
 
 <!-- Плашка «Есть обновление» -->

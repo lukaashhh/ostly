@@ -483,7 +483,7 @@
     renderBanner();
   });
 
-  function renderShifts() { renderPill(); renderBanner(); if (islOpen) renderIsland(); }
+  function renderShifts() { renderPill(); renderBanner(); if (islOpen) renderIsland(); if (typeof ptrDone === 'function') ptrDone(); }
 
   /* Островок: открыть / закрыть */
   function islParts() { return Array.prototype.slice.call($('isl').querySelectorAll('.st, .x')); }
@@ -549,6 +549,56 @@
     });
   }
   $('islRefresh').addEventListener('click', refreshShifts);
+
+  /* Потянуть экран вниз — обновить смены, сверху крутится значок (decisions №62) */
+  var ptr = { el: $('ptr'), y0: null, x0: 0, pull: 0, on: false, active: false, tm: 0 };
+  function ptrSet(px, rot) {
+    ptr.el.style.transform = 'translate(-50%,' + (px - 70) + 'px)';
+    ptr.el.style.opacity = Math.min(1, px / 50);
+    ptr.el.querySelector('svg').style.transform = rot ? 'rotate(' + rot + 'deg)' : '';
+  }
+  function ptrHide(delay) {
+    clearTimeout(ptr.tm);
+    ptr.tm = setTimeout(function () {
+      ptr.el.classList.add('back'); ptr.el.classList.remove('busy'); ptrSet(0, 0); ptr.active = false;
+      setTimeout(function () { $('ptrT').textContent = ''; }, 300);
+    }, delay || 0);
+  }
+  /* вызывается после каждой отрисовки: закончилась загрузка — убрать значок или показать ошибку */
+  function ptrDone() {
+    if (!ptr || !ptr.active || shBusy) return;
+    if (shErr) { ptr.el.classList.remove('busy'); $('ptrT').textContent = shErr; ptrHide(3500); }
+    else ptrHide(250);
+  }
+  document.addEventListener('touchstart', function (e) {
+    ptr.y0 = null;
+    if (e.touches.length !== 1 || ptr.active || shBusy || islOpen || !configured()) return;
+    if ((window.scrollY || document.documentElement.scrollTop) > 0 || document.querySelector('dialog[open]')) return;
+    ptr.y0 = e.touches[0].clientY; ptr.x0 = e.touches[0].clientX; ptr.on = false; ptr.pull = 0;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (ptr.y0 === null) return;
+    var dy = e.touches[0].clientY - ptr.y0, dx = e.touches[0].clientX - ptr.x0;
+    if (!ptr.on) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > dy) { ptr.y0 = null; return; } /* листают страницы вбок */
+      if (dy < 10) return;
+      ptr.on = true; ptr.el.classList.remove('back');
+    }
+    if (e.cancelable) e.preventDefault();
+    ptr.pull = Math.max(0, Math.min(110, (dy - 10) * 0.55));
+    ptrSet(ptr.pull, ptr.pull * 4);
+  }, { passive: false });
+  document.addEventListener('touchend', function () {
+    if (ptr.y0 === null || !ptr.on) { ptr.y0 = null; return; }
+    ptr.y0 = null; ptr.on = false;
+    ptr.el.classList.add('back');
+    if (ptr.pull >= 60) {
+      ptr.active = true; ptrSet(64, 0); ptr.el.classList.add('busy');
+      refreshShifts();
+      ptrDone(); /* если запрос не пошёл (нет сети, неверный адрес) — сразу показать причину */
+    } else ptrSet(0, 0);
+  });
+  document.addEventListener('touchcancel', function () { if (ptr.on) { ptr.el.classList.add('back'); ptrSet(0, 0); } ptr.y0 = null; ptr.on = false; });
 
   /* Настройки: адрес и ключ */
   (function () {
