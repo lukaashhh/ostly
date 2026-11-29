@@ -512,7 +512,7 @@
     if (MO.reduced() || !f.animate) { done(); return; }
     f.style.transition = 'none'; b.style.transition = 'none'; b.style.zIndex = 3;
     var a1 = b.animate([{ transform: 'translateX(110%) rotate(6deg)' }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.34,1.2,.5,1)' });
-    var a2 = f.animate([{ transform: 'none' }, { transform: 'translate(14px,-10px) scale(.96)', opacity: .9 }], { duration: 420, easing: 'ease-out', fill: 'forwards' });
+    var a2 = f.animate([{ transform: 'none' }, { transform: 'translateY(-8px) scale(.96)', opacity: .9 }], { duration: 420, easing: 'ease-out', fill: 'forwards' });
     a1.onfinish = function () { a2.cancel(); done(); };
   }
   Array.prototype.forEach.call($('islTabs').querySelectorAll('button'), function (b) {
@@ -530,7 +530,7 @@
     st.addEventListener('click', function (e) { var c = e.target.closest('.card'); if (c && c.classList.contains('back')) swapCards(); });
   })();
 
-  /* Плашка 5-го: «Подставить» в «Моя зарплата» (decisions №40) */
+  /* Плашка 5-го: «В «Моя зарплата»» / «Вписать обе» (decisions №40, часть 8.4) */
   function renderBanner() {
     var cid = C.cycleId(new Date()), b = SH.bannerFor(state.shifts, cid, new Date()), box = $('payBanner');
     box.hidden = !b;

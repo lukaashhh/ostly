@@ -66,6 +66,7 @@ input[type=text]{font:700 22px Oswald,'Avenir Next Condensed','Arial Narrow',san
   min-height:44px;width:100%;padding:6px 14px;border:0;border-radius:14px;background:var(--field);color:var(--fg);
   text-align:right;font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none}
 input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+input::placeholder{color:var(--mute);opacity:.7} /* одинаково в Safari и Chrome */
 
 .r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px;font-weight:600}
 .r:first-child{border-top:0}
@@ -148,7 +149,7 @@ details .in:first-of-type{border-top:1px solid var(--line)}
 .btn.main{background:var(--fg);color:var(--bg)}
 .btn.danger{border-color:var(--warn);color:var(--warn)}
 .btn[hidden]{display:none}
-.in.wide{grid-template-columns:1fr 1.6fr}
+.in.wide{grid-template-columns:1fr;gap:6px} /* подпись над полем: ссылка и ключ видны целиком, подпись не в 3 строки */
 input.txt{font:600 17px Manrope,-apple-system,system-ui,sans-serif;text-align:left}
 .sheet .card{background:var(--card)}
 .sheet .in input{background:var(--bg)}
@@ -289,7 +290,7 @@ input.txt{font:600 17px Manrope,-apple-system,system-ui,sans-serif;text-align:le
 .island.pair .tabs .her{background:var(--her);color:var(--herfg)}
 .island.pair .tabs button.on .mono{background:currentColor}
 .island.pair .tabs .me.on .mono b{color:var(--hero)}.island.pair .tabs .her.on .mono b{color:var(--her)}
-.island.pair .tabs button:not(.on){opacity:.6;transform:translateY(5px)}
+.island.pair .tabs button:not(.on){opacity:.8;transform:translateY(5px)} /* .6 давало бледный текст */
 .island.pair .stack{display:grid;touch-action:pan-y}
 .island.pair .card{grid-area:1/1;border-radius:8px 8px 22px 22px;padding:14px 18px 16px;position:relative;isolation:isolate;
   transition:transform .45s cubic-bezier(.34,1.2,.5,1),opacity .3s}
@@ -297,12 +298,12 @@ input.txt{font:600 17px Manrope,-apple-system,system-ui,sans-serif;text-align:le
 .island.pair .card.me{background:var(--hero);color:var(--herofg)}
 .island.pair .card.her{background:var(--her);color:var(--herfg)}
 .island.pair .card.front{z-index:2}
-.island.pair .card.back{z-index:1;transform:translate(14px,-10px) scale(.96);opacity:.9;cursor:pointer}
+.island.pair .card.back{z-index:1;transform:translateY(-8px) scale(.96);opacity:.9;cursor:pointer}
 .island.pair .card .nm{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .island.pair .card .hrs{font-size:13px;font-weight:800}
 .island.pair .card .tag{font:800 12px Manrope,sans-serif;padding:3px 9px;border-radius:9px;border:1.5px solid currentColor;white-space:nowrap}
 .island.pair .card .tag:empty{display:none}
-.island.pair .card .sum{font-size:clamp(42px,13vw,50px);line-height:1;margin:6px 0 2px}
+.island.pair .card .sum{font-size:clamp(36px,11vw,42px);line-height:1;margin:6px 0 2px} /* итог сверху (54) главнее суммы карточки */
 .island.pair .bul{position:relative;margin:10px 0 26px}
 .island.pair .bul .tr{height:12px;border-radius:6px;background:color-mix(in srgb,currentColor 16%,transparent);display:flex;overflow:hidden}
 .island.pair .bul .d{background:currentColor;transform-origin:left}
