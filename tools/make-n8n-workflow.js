@@ -112,7 +112,18 @@ if (require.main === module) {
   var cal = fs.existsSync(calFile) ? fs.readFileSync(calFile, 'utf8').trim() : '';
   var herFile = path.join(ROOT, 'n8n', '.calendar-dasha');
   var her = fs.existsSync(herFile) ? fs.readFileSync(herFile, 'utf8').trim() : '';
-  fs.writeFileSync(out, JSON.stringify(build(t, cal, her), null, 2) + '\n', { mode: 384 });
+  var wf = build(t, cal, her);
+  /* Входы Google в n8n (их ID видны в n8n), чтобы после импорта не выбирать заново: n8n/.credentials.json
+     { "me": { "id", "name" }, "her": { "id", "name" } } */
+  var credFile = path.join(ROOT, 'n8n', '.credentials.json');
+  if (fs.existsSync(credFile)) {
+    var cr = JSON.parse(fs.readFileSync(credFile, 'utf8'));
+    wf.nodes.forEach(function (n) {
+      var c = n.name === 'Смены из календаря' ? cr.me : n.name === 'Смены Даши' ? cr.her : null;
+      if (c && c.id) n.credentials = { googleCalendarOAuth2Api: { id: c.id, name: c.name } };
+    });
+  }
+  fs.writeFileSync(out, JSON.stringify(wf, null, 2) + '\n', { mode: 384 });
   console.log(her ? 'Календарь Даши подключён (n8n/.calendar-dasha).' : 'Календаря Даши нет — в ответе her: null.');
   if (!cal) console.log('Внимание: нет n8n/.calendar — календарь нужно будет выбрать в n8n вручную.');
   console.log('Готово: ' + path.relative(ROOT, out) + ' (ключ: ' + t.slice(0, 4) + '…, хранится в n8n/.token)');
