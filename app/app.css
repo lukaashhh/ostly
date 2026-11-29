@@ -21,7 +21,7 @@ svg.i{width:22px;height:22px;flex:0 0 22px;fill:none;stroke:currentColor;stroke-
 .icbtn{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:14px;background:transparent;color:var(--fg);padding:0;cursor:pointer;margin-right:-10px}
 .icbtn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .dots{display:flex;gap:6px}
-.dots i{width:22px;height:5px;border-radius:3px;background:var(--line)}
+.dots i{width:22px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--mute) 45%,transparent)} /* было почти невидимо (1,1:1) */
 .dots i.on{background:var(--acc)}
 
 /* Пейджер: две страницы со свайпом */
@@ -31,11 +31,11 @@ svg.i{width:22px;height:22px;flex:0 0 22px;fill:none;stroke:currentColor;stroke-
 .slide{flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;gap:12px;min-width:0}
 
 /* Большая карточка «На продукты» */
-.hero{background:var(--hero);color:var(--herofg);border-radius:28px;padding:16px 20px 18px;position:relative;overflow:hidden;isolation:isolate}
+.hero{background:var(--hero);color:var(--herofg);border-radius:24px;padding:18px 20px 20px;position:relative;overflow:hidden;isolation:isolate}
 /* Фактура мятой бумаги: шум SVG с рельефным светом, без картинок-файлов */
 .hero::before,.island.pair .total::before,.island.pair .card::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:var(--paperop);mix-blend-mode:var(--paperblend);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='4' seed='7'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='3'%3E%3CfeDistantLight azimuth='45' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");background-size:cover}
-.hero .lbl{font-size:18px;font-weight:500;letter-spacing:1px}
+.hero .lbl{font-size:20px;font-weight:500;letter-spacing:1px} /* главная подпись крупнее подписей плиток (19) */
 .hero .big{display:block;font-size:clamp(72px,24vw,104px);line-height:.95;margin:4px 0}
 .hero .note{font-size:14px;font-weight:600;opacity:.85;min-height:20px}
 .bar{margin-top:12px}
@@ -44,8 +44,8 @@ svg.i{width:22px;height:22px;flex:0 0 22px;fill:none;stroke:currentColor;stroke-
 .bar .f{height:100%;width:100%;border-radius:4px;background:var(--barf);transform-origin:left center;transform:scaleX(0);
   transition:transform .9s cubic-bezier(.2,.8,.2,1) .25s}
 
-.pair{display:flex;gap:10px}
-.tile{flex:1;min-width:0;border-radius:22px;padding:12px 14px;background:var(--t1);color:var(--t1fg)}
+.pair{display:flex;gap:12px} /* как между блоками */
+.tile{flex:1;min-width:0;border-radius:24px;padding:14px 16px;background:var(--t1);color:var(--t1fg)}
 .tile.two{background:var(--t2);color:var(--t2fg)}
 .tile .h{gap:6px}
 .tile svg.i{width:20px;height:20px;flex-basis:20px}
@@ -57,8 +57,8 @@ svg.i{width:22px;height:22px;flex:0 0 22px;fill:none;stroke:currentColor;stroke-
 .warn[hidden]{display:none}
 .warn small{display:block;font-weight:600;font-size:12px}
 
-.card{background:var(--card);border-radius:22px;padding:2px 16px}
-.in{display:grid;grid-template-columns:1fr 128px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.card{background:var(--card);border-radius:24px;padding:4px 16px}
+.in{display:grid;grid-template-columns:1fr 128px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .in:first-child{border-top:0}
 .in label{font-size:15px;font-weight:600}
 .in small,.r small{display:block;font-size:12px;font-weight:500;color:var(--mute)}
@@ -67,7 +67,7 @@ input[type=text]{font:700 22px Oswald,'Avenir Next Condensed','Arial Narrow',san
   text-align:right;font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none}
 input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
-.r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px;font-weight:600}
+.r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px;font-weight:600}
 .r:first-child{border-top:0}
 .r>span:not(.ic){min-width:0;flex:1}
 .r .ic{width:36px;height:36px;flex:0 0 36px;border-radius:12px;display:grid;place-items:center;background:var(--icbg);color:var(--icfg)}
@@ -84,9 +84,9 @@ details .in:first-of-type{border-top:1px solid var(--line)}
 .chk:first-child{border-top:0}
 .chk input{width:24px;height:24px;margin:0;accent-color:var(--acc);flex:0 0 24px}
 .chk .name{flex:1;min-width:0}
-.chk .val{font-size:20px}
+.chk .val{font-size:22px} /* суммы везде 22 */
 
-.hint{color:var(--mute);font-size:13px;margin:0 4px}
+.hint{color:var(--mute);font-size:13px;margin:4px 4px 0}
 .err{color:var(--warn);font-size:13px;font-weight:700;margin:0 4px}
 .err:empty{display:none}
 
