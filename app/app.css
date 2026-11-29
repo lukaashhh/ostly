@@ -1,6 +1,6 @@
 /* Раскладка и компоненты. Цвета — только через переменные из themes.css. */
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none} /* экран не растягивается при свайпе вниз (№62) */
 body{margin:0;background:var(--bg);color:var(--fg);
   font:16px/1.45 Manrope,-apple-system,system-ui,sans-serif;
   padding-top:max(16px,env(safe-area-inset-top));

@@ -572,7 +572,7 @@
   }
   document.addEventListener('touchstart', function (e) {
     ptr.y0 = null;
-    if (e.touches.length !== 1 || ptr.active || shBusy || islOpen || !configured()) return;
+    if (e.touches.length !== 1 || ptr.active || islOpen || !configured()) return; /* идёт загрузка — кружок просто покажет её */
     if ((window.scrollY || document.documentElement.scrollTop) > 0 || document.querySelector('dialog[open]')) return;
     ptr.y0 = e.touches[0].clientY; ptr.x0 = e.touches[0].clientX; ptr.on = false; ptr.pull = 0;
   }, { passive: true });
@@ -580,12 +580,11 @@
     if (ptr.y0 === null) return;
     var dy = e.touches[0].clientY - ptr.y0, dx = e.touches[0].clientX - ptr.x0;
     if (!ptr.on) {
-      if (Math.abs(dx) > 10 && Math.abs(dx) > dy) { ptr.y0 = null; return; } /* листают страницы вбок */
-      if (dy < 10) return;
+      if (Math.abs(dx) > dy || dy <= 0) { ptr.y0 = null; return; } /* листают вбок или вверх */
       ptr.on = true; ptr.el.classList.remove('back');
     }
     if (e.cancelable) e.preventDefault();
-    ptr.pull = Math.max(0, Math.min(110, (dy - 10) * 0.55));
+    ptr.pull = Math.max(0, Math.min(110, dy * 0.55));
     ptrSet(ptr.pull, ptr.pull * 4);
   }, { passive: false });
   document.addEventListener('touchend', function () {
