@@ -2,6 +2,7 @@
    Запуск: node tools/make-n8n-workflow.js  →  n8n/ostly-shifts.json
    Код расчёта берётся из app/shifts.js и вставляется в Code-ноды, чтобы приложение и n8n считали одинаково.
    Ключ доступа хранится в n8n/.token (создаётся один раз). ID календаря (адрес Gmail владельца) — в n8n/.calendar.
+   Часть 8: ID календаря Даши — в n8n/.calendar-dasha. Нет файла — сценарий как раньше, в ответе her: null.
    Папка n8n/ в .gitignore — в git не попадает. */
 'use strict';
 var fs = require('fs');
@@ -18,7 +19,7 @@ function shiftsModule() {
   return 'const Shifts = (function () { var module = { exports: {} };\n' + src + '\nreturn module.exports; })();\n';
 }
 
-function build(token, calendar) {
+function build(token, calendar, herCalendar) {
   if (!/^[A-Za-z0-9_-]{24,}$/.test(token)) throw new Error('ключ должен быть из 24+ символов A-Z a-z 0-9 _ -');
   var lib = shiftsModule();
   var originExpr = '={{ ' + JSON.stringify(ORIGINS) + '.includes($(\'Webhook\').first().json.headers.origin) ? ' +
@@ -54,25 +55,42 @@ function build(token, calendar) {
         timeMin: '={{ $json.timeMin }}', timeMax: '={{ $json.timeMax }}',
         options: { fields: FIELDS, orderBy: 'startTime' } } },
     { id: 'b0c1a7e0-0005-4f00-9a00-000000000005', name: 'Подсчёт', type: 'n8n-nodes-base.code', typeVersion: 2,
-      position: [880, -160],
+      position: herCalendar ? [1100, -160] : [880, -160],
       parameters: { jsCode: 'const RATE = ' + RATE + '; // £ в час, если в названии смены нет ставки\n' + lib +
-        "const events = $input.all().map(function (i) { return i.json; }).filter(function (e) { return e && e.start; });\n" +
-        "return [{ json: Shifts.summarize(events, { now: new Date(), rate: RATE }) }];\n" } },
-    respond('b0c1a7e0-0006-4f00-9a00-000000000006', 'Ответ', [1100, -160], 200, '={{ JSON.stringify($json) }}'),
+        "function ev(list) { return list.map(function (i) { return i.json; }).filter(function (e) { return e && e.start; }); }\n" +
+        (herCalendar
+          ? "const events = ev($('Смены из календаря').all());\n" +
+            "const herItems = $input.all();\n" +
+            "/* ошибка календаря Даши не ломает ответ: её часть = null (spec-pair §5) */\n" +
+            "const her = herItems.some(function (i) { return i.json && i.json.error; }) ? null : ev(herItems);\n"
+          : "const events = ev($input.all());\nconst her = null; // календарь Даши не подключён (нет n8n/.calendar-dasha)\n") +
+        "return [{ json: Shifts.summarizePair(events, her, { now: new Date(), rate: RATE }) }];\n" } },
+    respond('b0c1a7e0-0006-4f00-9a00-000000000006', 'Ответ', herCalendar ? [1320, -160] : [1100, -160], 200, '={{ JSON.stringify($json) }}'),
     respond('b0c1a7e0-0007-4f00-9a00-000000000007', 'Ответ: Google недоступен', [880, 40], 502, '{"error":"google"}'),
     respond('b0c1a7e0-0008-4f00-9a00-000000000008', 'Ответ: неверный ключ', [660, 160], 401, '{"error":"token"}')
   ];
   function to(n) { return [{ node: n, type: 'main', index: 0 }]; }
+  var conn = {
+    'Webhook': { main: [to('Ключ и период')] },
+    'Ключ и период': { main: [to('Ключ верный?')] },
+    'Ключ верный?': { main: [to('Смены из календаря'), to('Ответ: неверный ключ')] },
+    'Смены из календаря': { main: [to('Подсчёт'), to('Ответ: Google недоступен')] },
+    'Подсчёт': { main: [to('Ответ')] }
+  };
+  if (herCalendar) {
+    /* Часть 8: календарь Даши. Один запрос (executeOnce), ошибка уходит в обычный выход и превращается в her: null */
+    nodes.push({ id: 'b0c1a7e0-0009-4f00-9a00-000000000009', name: 'Смены Даши', type: 'n8n-nodes-base.googleCalendar',
+      typeVersion: 1.3, position: [880, -160], alwaysOutputData: true, executeOnce: true, onError: 'continueRegularOutput',
+      parameters: { resource: 'event', operation: 'getAll',
+        calendar: { __rl: true, value: herCalendar, mode: 'id' }, returnAll: true,
+        timeMin: "={{ $('Ключ и период').first().json.timeMin }}", timeMax: "={{ $('Ключ и период').first().json.timeMax }}",
+        options: { fields: FIELDS, orderBy: 'startTime' } } });
+    conn['Смены из календаря'].main[0] = to('Смены Даши');
+    conn['Смены Даши'] = { main: [to('Подсчёт')] };
+  }
   return {
     id: 'OstlyShifts00001', name: 'Ostly — смены', active: false, settings: { executionOrder: 'v1' },
-    nodes: nodes,
-    connections: {
-      'Webhook': { main: [to('Ключ и период')] },
-      'Ключ и период': { main: [to('Ключ верный?')] },
-      'Ключ верный?': { main: [to('Смены из календаря'), to('Ответ: неверный ключ')] },
-      'Смены из календаря': { main: [to('Подсчёт'), to('Ответ: Google недоступен')] },
-      'Подсчёт': { main: [to('Ответ')] }
-    }
+    nodes: nodes, connections: conn
   };
 }
 
@@ -92,7 +110,10 @@ if (require.main === module) {
   var t = token();
   var calFile = path.join(ROOT, 'n8n', '.calendar');
   var cal = fs.existsSync(calFile) ? fs.readFileSync(calFile, 'utf8').trim() : '';
-  fs.writeFileSync(out, JSON.stringify(build(t, cal), null, 2) + '\n', { mode: 384 });
+  var herFile = path.join(ROOT, 'n8n', '.calendar-dasha');
+  var her = fs.existsSync(herFile) ? fs.readFileSync(herFile, 'utf8').trim() : '';
+  fs.writeFileSync(out, JSON.stringify(build(t, cal, her), null, 2) + '\n', { mode: 384 });
+  console.log(her ? 'Календарь Даши подключён (n8n/.calendar-dasha).' : 'Календаря Даши нет — в ответе her: null.');
   if (!cal) console.log('Внимание: нет n8n/.calendar — календарь нужно будет выбрать в n8n вручную.');
   console.log('Готово: ' + path.relative(ROOT, out) + ' (ключ: ' + t.slice(0, 4) + '…, хранится в n8n/.token)');
 }

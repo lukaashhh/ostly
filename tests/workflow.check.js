@@ -44,7 +44,25 @@ module.exports = function (check, eq, EV, NOW) {
   var res;
   try { res = run('Подсчёт', EV.map(function (e) { return { json: e }; }))[0].json; }
   finally { global.Date = RealDate; }
-  eq('S9 подсчёт как в приложении', res, Shifts.summarize(EV, { now: NOW, rate: 13.5 }));
+  eq('S9 подсчёт как в приложении', res, Shifts.summarizePair(EV, null, { now: NOW, rate: 13.5 }));
   var empty = run('Подсчёт', [{ json: {} }])[0].json; /* alwaysOutputData: пустой элемент, если событий нет */
   eq('S9 нет событий — пустой месяц', empty.shifts.length, 0);
+
+  /* Часть 8: сценарий с календарём Даши (n8n/.calendar-dasha) */
+  var wf2 = WF.build(TOKEN, 'me@example.com', 'her@example.com');
+  function node2(n) { return wf2.nodes.filter(function (x) { return x.name === n; })[0]; }
+  check('P8 узлов 9', wf2.nodes.length === 9);
+  var hn = node2('Смены Даши');
+  check('P8 Даша: один запрос, ошибка не ломает', hn && hn.executeOnce === true && hn.onError === 'continueRegularOutput' && hn.parameters.calendar.value === 'her@example.com');
+  check('P8 Даша: без заметок', hn && hn.parameters.options.fields === WF.FIELDS && WF.FIELDS.indexOf('description') < 0);
+  eq('P8 порядок', [wf2.connections['Смены из календаря'].main[0][0].node, wf2.connections['Смены Даши'].main[0][0].node], ['Смены Даши', 'Подсчёт']);
+  function run2(meItems, herItems) {
+    var fn = new Function('$input', '$', node2('Подсчёт').parameters.jsCode);
+    return fn({ all: function () { return herItems; } }, function () { return { all: function () { return meItems; } }; })[0].json;
+  }
+  var wrap = function (l) { return l.map(function (e) { return { json: e }; }); };
+  var r2 = run2(wrap(EV), wrap(EV));
+  check('P8 her посчитана', !!r2.her && r2.her.shifts.length === r2.shifts.length);
+  var r3 = run2(wrap(EV), [{ json: { error: 'Forbidden' } }]);
+  check('P8 ошибка Даши → her: null, моя часть цела', r3.her === null && r3.shifts.length > 0);
 };

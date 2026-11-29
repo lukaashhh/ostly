@@ -219,8 +219,12 @@
     var d = today || new Date();
     var p0 = cycleId.split('-'), last = new Date(+p0[0], +p0[1] - 1, PAYDAY + BANNER_DAYS - 1);
     if (new Date(d.getFullYear(), d.getMonth(), d.getDate()) > last) return null;
-    var p = sh.cache.periods.filter(function (x) { return x.paid && x.payday === cycleId + '-' + pad(PAYDAY); })[0];
-    return p && p.count ? { month: p.month, payday: p.payday, net: p.net, hours: p.hours, approx: p.approx } : null;
+    var pd = cycleId + '-' + pad(PAYDAY);
+    function paidOf(c) { return c ? c.periods.filter(function (x) { return x.paid && x.payday === pd && x.count; })[0] || null : null; }
+    var p = paidOf(sh.cache), h = paidOf(sh.cache.her); /* часть 8: одна плашка на двоих */
+    if (!p && !h) return null;
+    return { month: (p || h).month, payday: pd, net: p ? p.net : 0, hours: p ? p.hours : 0, approx: p ? p.approx : false,
+      her: h ? { net: h.net, hours: h.hours, approx: h.approx } : null };
   }
 
   /* Вставили полную ссылку с ?token=… — разделяем на адрес и ключ */

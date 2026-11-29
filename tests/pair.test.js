@@ -69,5 +69,17 @@ var bad = JSON.parse(JSON.stringify(r)); bad.her = { periods: 'x' };
 var nb = Shifts.normalizeResult(bad);
 check('P6 мусорный her → null, мой цел', !!nb && nb.her === null && nb.periods.length > 0);
 
+/* P7 — плашка 5-го на двоих (8.4) */
+var D = Shifts.normalizeResult(JSON.parse(JSON.stringify(Shifts.summarizePair(ME, HER, { now: new Date('2026-12-06T12:00:00Z') }))));
+var bb = Shifts.bannerFor({ cache: D, offered: '' }, '2026-12', new Date(2026, 11, 6));
+check('P7 плашка с обеими суммами', !!bb && bb.net > 0 && !!bb.her && bb.her.net > 0, JSON.stringify(bb));
+eq('P7 Дашины часы', bb && bb.her.hours, 30);
+var D1 = Shifts.normalizeResult(JSON.parse(JSON.stringify(Shifts.summarizePair(ME, null, { now: new Date('2026-12-06T12:00:00Z') }))));
+eq('P7 без Даши — her: null', Shifts.bannerFor({ cache: D1, offered: '' }, '2026-12', new Date(2026, 11, 6)).her, null);
+var D2 = Shifts.normalizeResult(JSON.parse(JSON.stringify(Shifts.summarizePair([], HER, { now: new Date('2026-12-06T12:00:00Z') }))));
+var b2 = Shifts.bannerFor({ cache: D2, offered: '' }, '2026-12', new Date(2026, 11, 6));
+check('P7 у меня 0 смен, у Даши есть — плашка только с ней', !!b2 && b2.hours === 0 && !!b2.her);
+eq('P7 уже предлагали', Shifts.bannerFor({ cache: D, offered: '2026-12' }, '2026-12', new Date(2026, 11, 6)), null);
+
 console.log(failed ? 'Пройдено ' + passed + ', ошибок ' + failed : 'Все ' + passed + ' проверок «на двоих» пройдены.');
 process.exit(failed ? 1 : 0);

@@ -513,18 +513,29 @@
     if (!b) return;
     var pd = ymd(b.payday), today = new Date();
     var isToday = pd.toDateString() === today.toDateString();
-    $('payT').textContent = (isToday ? 'Сегодня зарплата' : 'Пришла зарплата') + ' ≈ ' + M(b.net);
-    $('payN').textContent = 'за ' + MON_IN[ymd(b.month).getMonth()] + ' · ' + hrs(b.hours);
+    var mon = 'за ' + MON_IN[ymd(b.month).getMonth()];
+    if (b.her) { /* часть 8: одна плашка на двоих, кнопка вписывает обе суммы */
+      $('payT').textContent = (isToday ? 'Сегодня зарплаты' : 'Пришли зарплаты') + ': я ≈ ' + M(b.net) + ', Даша ≈ ' + M(b.her.net);
+      $('payN').textContent = mon + ' · я ' + hrs(b.hours) + ' · Даша ' + hrs(b.her.hours);
+      $('payUse').textContent = 'Вписать обе';
+    } else {
+      $('payT').textContent = (isToday ? 'Сегодня зарплата' : 'Пришла зарплата') + ' ≈ ' + M(b.net);
+      $('payN').textContent = mon + ' · ' + hrs(b.hours);
+      $('payUse').textContent = 'В «Моя зарплата»';
+    }
   }
   $('payUse').addEventListener('click', function () {
     var b = SH.bannerFor(state.shifts, C.cycleId(new Date()), new Date());
     if (!b) return;
-    state.inputs.sal = Math.round(b.net * 100) / 100;
-    $('sal').value = showNum(state.inputs.sal);
+    var ids = [];
+    if (b.hours > 0) { state.inputs.sal = Math.round(b.net * 100) / 100; $('sal').value = showNum(state.inputs.sal); ids.push('sal'); }
+    if (b.her) { state.inputs.par = Math.round(b.her.net * 100) / 100; $('par').value = showNum(state.inputs.par); ids.push('par'); }
     state.shifts.offered = C.cycleId(new Date());
     update();
-    var row = $('sal').closest('.in');
-    row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash');
+    ids.forEach(function (id) {
+      var row = $(id).closest('.in');
+      row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash');
+    });
   });
   $('payLater').addEventListener('click', function () {
     state.shifts.offered = C.cycleId(new Date());
