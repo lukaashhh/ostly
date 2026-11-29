@@ -5,7 +5,11 @@
 PROMPT.md
 CLAUDE.md
 INFRASTRUCTURE.md
+INFRASTRUCTURE-v1.ru.md
 docs/
 calculator/
 previews/
 .claude/
+
+# Сценарий n8n с ключом доступа (decisions №27, spec-shifts §1)
+n8n/

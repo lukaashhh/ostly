@@ -39,12 +39,14 @@ document.getElementById('touchIcon').href='icons/icon-'+p+'-180.png';})();
  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></symbol>
  <symbol id="i-open" viewBox="0 0 24 24"><path d="M12 15V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M5 19h14"/></symbol>
  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></symbol>
 </svg>
 <main>
   <header class="top">
     <h1 class="D" id="month">Месяц</h1>
     <div class="topr">
       <div class="dots" aria-hidden="true"><i id="d0" class="on"></i><i id="d1"></i></div>
+      <button class="pill" id="pill" type="button" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="isl"><span class="pv" id="pillV"><span class="dot" aria-hidden="true"></span><span id="pillT"></span></span></button>
       <button class="icbtn" id="openSet" type="button" aria-label="Настройки"><svg class="i"><use href="#i-gear"/></svg></button>
     </div>
   </header>
@@ -52,6 +54,10 @@ document.getElementById('touchIcon').href='icons/icon-'+p+'-180.png';})();
   <div class="pager" id="pager">
     <!-- Страница 1: расчёт -->
     <div class="slide" id="s0" aria-label="Расчёт">
+      <section class="banner" id="payBanner" hidden aria-label="Зарплата пришла">
+        <div class="bt"><svg class="i"><use href="#i-coin"/></svg><span><span id="payT"></span><small id="payN"></small></span></div>
+        <div class="btns"><button class="btn main" id="payUse" type="button">В «Моя зарплата»</button><button class="btn" id="payLater" type="button">Не сейчас</button></div>
+      </section>
       <section class="hero" aria-label="На продукты">
         <span class="h"><svg class="i"><use href="#i-basket"/></svg><span class="lbl D">На продукты</span></span>
         <b class="big D" id="food" aria-hidden="true">£0</b><span class="sr" id="foodSr" aria-live="polite"></span>
@@ -107,6 +113,21 @@ document.getElementById('touchIcon').href='icons/icon-'+p+'-180.png';})();
   </div>
 </main>
 
+<!-- Будущая зарплата: раскрывается из пилюли (decisions №37–39, ТЗ части 7 §6–7) -->
+<div class="dim" id="islDim" hidden></div>
+<section class="island paper" id="isl" role="dialog" aria-modal="true" aria-labelledby="islTitle" hidden>
+  <button class="icbtn x" id="islClose" type="button" aria-label="Закрыть"><svg class="i"><use href="#i-close"/></svg></button>
+  <div class="st"><span class="lbl D" id="islTitle">Зарплата</span></div>
+  <div class="st"><b class="big D" id="islSum" aria-hidden="true">£0</b><span class="sr" id="islSumSr"></span></div>
+  <div class="st"><div class="note" id="islNote"></div></div>
+  <div class="st"><div class="scale" id="islScale" aria-hidden="true"><div class="tr"><div class="d" id="islD"></div><div class="p" id="islP"></div></div><div class="mk" id="islMk"><span id="islMkT"></span></div></div></div>
+  <div class="st"><div class="diff" id="islDiff"></div></div>
+  <div class="st"><div class="sh-h" id="islShH"></div></div>
+  <div class="st"><div class="ticks" id="islTicks" aria-hidden="true"></div></div>
+  <div class="st"><div class="flags" id="islFlags"></div></div>
+  <div class="st"><div class="srow"><p class="sh-status" id="islStatus" role="status"></p><button class="btn small" id="islRefresh" type="button"><svg class="i"><use href="#i-sync"/></svg>Обновить</button></div></div>
+</section>
+
 <!-- Плашка «Есть обновление» -->
 <div class="update" id="update" role="status" hidden>
   <span>Есть обновление</span>
@@ -135,6 +156,13 @@ document.getElementById('touchIcon').href='icons/icon-'+p+'-180.png';})();
     </div>
   </fieldset>
   <p class="hint">Выбор сохраняется на телефоне.</p>
+
+  <h3 class="sec D">Смены из календаря</h3>
+  <div class="card">
+    <div class="in wide"><label for="shUrl">Адрес<small>из n8n, можно вставить ссылку целиком</small></label><input id="shUrl" type="text" class="txt" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https:…/webhook/ostly-shifts"></div>
+    <div class="in wide"><label for="shToken">Ключ<small>секрет из n8n</small></label><input id="shToken" type="text" class="txt" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+  </div>
+  <p class="hint">Смены берутся с твоего Mac через n8n. «На руки» — примерно. Поле «Моя зарплата» меняется только кнопкой «Подставить» 5-го числа.</p>
 
   <h3 class="sec D">Резервная копия</h3>
   <div class="card">
@@ -173,6 +201,7 @@ document.getElementById('touchIcon').href='icons/icon-'+p+'-180.png';})();
 </dialog>
 <script src="calc.js"></script>
 <script src="motion.js"></script>
+<script src="shifts.js"></script>
 <script src="store.js"></script>
 <script src="ui.js"></script>
 </body>

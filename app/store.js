@@ -2,7 +2,9 @@
    Всё в одном ключе localStorage. Ничего не отправляется наружу. */
 (function (root) {
   'use strict';
-  var Calc = (typeof module !== 'undefined' && module.exports) ? require('./calc.js') : root.Calc;
+  var node = typeof module !== 'undefined' && module.exports;
+  var Calc = node ? require('./calc.js') : root.Calc;
+  var Shifts = node ? require('./shifts.js') : root.Shifts;
 
   var KEY = 'ostatok:v1';
   var HISTORY_MAX = 36;
@@ -37,7 +39,8 @@
       bills: bills,
       month: freshMonth(bills, today),
       history: [],
-      last: null
+      last: null,
+      shifts: Shifts.normalizeState(null) /* смены из календаря: адрес, ключ, последний ответ */
     };
   }
 
@@ -73,6 +76,7 @@
     } : freshMonth(out.bills, today);
     out.history = Array.isArray(s.history) ? s.history.filter(isObj).slice(0, HISTORY_MAX) : [];
     out.last = isObj(s.last) ? s.last : null;
+    out.shifts = Shifts.normalizeState(s.shifts);
     return out;
   }
 

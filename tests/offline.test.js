@@ -12,7 +12,7 @@ var list = JSON.parse(sw.match(/var FILES = (\[[\s\S]*?\]);/)[1].replace(/'/g, '
 function walk(dir, pre) {
   var out = [];
   fs.readdirSync(dir).forEach(function (f) {
-    if (f[0] === '.') return;
+    if (f[0] === '.' || f === 'Icon\r') return; /* скрытые и служебная иконка папки Finder */
     var full = path.join(dir, f), rel = pre + f;
     if (fs.statSync(full).isDirectory()) out = out.concat(walk(full, rel + '/'));
     else out.push(rel);

@@ -186,6 +186,7 @@
 
     state.last = { money: r.money, uc: r.uc, food: r.food, self: r.self, mode: r.fm ? 'fact' : 'salary' };
     showSaveError(S.save(storage, state));
+    if (SH) renderShifts(); /* сравнение с прошлой выплатой зависит от «Моя зарплата» */
   }
 
   /* Поля ввода: числа сохраняются при каждом изменении */
@@ -349,10 +350,230 @@
   });
   $('openSet').addEventListener('click', function () { renderHistory(); });
 
+  /* ---- Будущая зарплата (часть 7, ТЗ docs/spec-shifts.md §6–7, decisions №37–45) ----
+     Пилюля «5 дек · £351» в шапке раскрывается в островок. Запрос к n8n — при открытии приложения,
+     по «Обновить» и при возврате через 10+ минут. Последний удачный ответ хранится в state.shifts.cache. */
+  var SH = window.Shifts, MO = window.Motion;
+  var MON_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  var MON_IN = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+  var shBusy = false, shErr = '', islOpen = false, ctrl = null;
+  function ymd(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +(p[2] || 1)); }
+  function hrs(h) { return String(Math.round(h * 100) / 100).replace('.', ',') + ' ч'; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function dayMon(d) { return d.getDate() + ' ' + MON_GEN[d.getMonth()]; }
+  function whenText(iso) {
+    var d = new Date(iso), now = new Date();
+    var t = (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+    var diff = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+    return (diff === 0 ? 'сегодня' : diff === 1 ? 'вчера' : shortDate(d)) + ' в ' + t;
+  }
+  function configured() { return !!(state.shifts.url && state.shifts.token); }
+  function next() { return SH.nextPeriod(state.shifts.cache); }
+
+  /* Пилюля */
+  function renderPill() {
+    var p = next(), pill = $('pill');
+    pill.hidden = !configured();
+    var pd = p ? ymd(p.payday) : C.cycleEnd(new Date());
+    var short = pd.getDate() + ' ' + MON_SHORT[pd.getMonth()];
+    if (!$('pillT')._raf) $('pillT').textContent = short + ' · ' + (p ? M(p.net) : '—'); /* не сбивать докрутку */
+    pill.setAttribute('aria-label', p ? 'Зарплата ' + dayMon(pd) + ', примерно ' + M(p.net) + ' на руки. Подробнее'
+      : 'Зарплата ' + dayMon(pd) + ': данных пока нет. Подробнее');
+    pill.setAttribute('aria-expanded', islOpen ? 'true' : 'false');
+  }
+
+  /* Содержимое островка */
+  function renderIsland() {
+    var data = state.shifts.cache, p = next(), today = new Date();
+    var sal = state.inputs.sal, prev = C.cycleStart(today);
+    $('islRefresh').disabled = shBusy;
+    $('islRefresh').classList.toggle('busy', shBusy);
+    var st = $('islStatus');
+    st.className = 'sh-status' + (shErr ? ' bad' : '');
+    st.textContent = shBusy ? 'Обновляю…'
+      : shErr ? shErr + (data ? ' Данные от ' + whenText(data.updatedAt) + '.' : '')
+      : data ? 'Обновлено ' + whenText(data.updatedAt) : 'Данных пока нет.';
+    if (!p) {
+      $('islTitle').textContent = 'Будущая зарплата';
+      $('islSum').textContent = '—'; $('islSumSr').textContent = 'Данных пока нет';
+      $('islNote').textContent = 'Нажми «Обновить», когда Mac включён.';
+      ['islScale', 'islDiff', 'islShH', 'islTicks', 'islFlags'].forEach(function (id) { $(id).hidden = true; });
+      return;
+    }
+    ['islScale', 'islShH', 'islTicks'].forEach(function (id) { $(id).hidden = false; });
+    var pd = ymd(p.payday), wm = ymd(p.month);
+    var days = Math.max(0, Math.round((pd - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 864e5));
+    $('islTitle').textContent = 'Зарплата ' + dayMon(pd);
+    $('islSum').textContent = '≈ ' + M(p.net);
+    $('islSumSr').textContent = 'Примерно ' + M(p.net) + ' на руки';
+    $('islNote').textContent = 'на руки · ' +
+      (days === 0 ? 'сегодня' : 'через ' + days + ' ' + plural(days, 'день', 'дня', 'дней'));
+
+    /* Шкала: отработано / впереди (на руки), метка — прошлая выплата (decisions №45) */
+    var base = Math.max(sal > 0 ? sal : 0, p.net) * 1.15 || 1;
+    var doneNet = p.earned > 0 ? p.net * p.done.earned / p.earned : 0;
+    $('islD').style.width = (doneNet / base * 100).toFixed(2) + '%';
+    $('islP').style.width = ((p.net - doneNet) / base * 100).toFixed(2) + '%';
+    var mk = $('islMk');
+    mk.hidden = !(sal > 0);
+    mk.style.left = (Math.min(sal, base) / base * 100).toFixed(2) + '%';
+    $('islMkT').textContent = prev.getDate() + ' ' + MON_SHORT[prev.getMonth()];
+    var diff = $('islDiff');
+    diff.hidden = !(sal > 0);
+    if (sal > 0) {
+      var dlt = p.net - sal;
+      diff.textContent = (Math.abs(dlt) < 0.5 ? '= ' : (dlt < 0 ? '−' : '+') + M(Math.abs(dlt)) + ' к ') + dayMon(prev) + ' (' + M(sal) + ')';
+    }
+
+    /* Смены столбиками: высота — часы (4 ч = 100%), будущие пунктиром */
+    $('islShH').textContent = MON_IN[wm.getMonth()].charAt(0).toUpperCase() + MON_IN[wm.getMonth()].slice(1) + ' · ' +
+      p.count + ' ' + plural(p.count, 'смена', 'смены', 'смен') + ' · ' + hrs(p.hours);
+    var items = data.shifts.filter(function (x) { return x.month === p.month; });
+    var tk = $('islTicks');
+    tk.textContent = '';
+    tk.className = 'ticks' + (items.length > 16 ? ' many' : '');
+    items.forEach(function (x) {
+      var d = el('div', 'tk' + (x.future ? ' p' : ''));
+      var i = el('i');
+      i.style.height = Math.min(100, x.hours / 4 * 100) + '%';
+      i.appendChild(el('b', null, String(x.hours).replace('.', ',')));
+      d.appendChild(i);
+      d.appendChild(el('span', null, String(ymd(x.date).getDate())));
+      tk.appendChild(d);
+    });
+    tk.hidden = !items.length;
+
+    /* Пометки */
+    var fl = $('islFlags'); fl.textContent = '';
+    var later = data.periods.filter(function (x) { return !x.paid && x.month !== p.month && x.count; })[0];
+    if (later) fl.appendChild(el('p', null, dayMon(ymd(later.payday)) + ' · ≈ ' + M(later.net) + ' · ' + hrs(later.hours)));
+    if (data.unrecognized) fl.appendChild(el('p', null, 'Не распознано: ' + data.unrecognized));
+    fl.hidden = !fl.children.length;
+  }
+
+  /* Плашка 5-го: «Подставить» в «Моя зарплата» (decisions №40) */
+  function renderBanner() {
+    var cid = C.cycleId(new Date()), b = SH.bannerFor(state.shifts, cid, new Date()), box = $('payBanner');
+    box.hidden = !b;
+    if (!b) return;
+    var pd = ymd(b.payday), today = new Date();
+    var isToday = pd.toDateString() === today.toDateString();
+    $('payT').textContent = (isToday ? 'Сегодня зарплата' : 'Пришла зарплата') + ' ≈ ' + M(b.net);
+    $('payN').textContent = 'за ' + MON_IN[ymd(b.month).getMonth()] + ' · ' + hrs(b.hours);
+  }
+  $('payUse').addEventListener('click', function () {
+    var b = SH.bannerFor(state.shifts, C.cycleId(new Date()), new Date());
+    if (!b) return;
+    state.inputs.sal = Math.round(b.net * 100) / 100;
+    $('sal').value = showNum(state.inputs.sal);
+    state.shifts.offered = C.cycleId(new Date());
+    update();
+    var row = $('sal').closest('.in');
+    row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash');
+  });
+  $('payLater').addEventListener('click', function () {
+    state.shifts.offered = C.cycleId(new Date());
+    showSaveError(S.save(storage, state));
+    renderBanner();
+  });
+
+  function renderShifts() { renderPill(); renderBanner(); if (islOpen) renderIsland(); }
+
+  /* Островок: открыть / закрыть */
+  function islParts() { return Array.prototype.slice.call($('isl').querySelectorAll('.st, .x')); }
+  function islOpts() {
+    return { pill: $('pill'), src: $('pillV'), isl: $('isl'), dim: $('islDim'), parts: islParts(),
+      sum: $('islSum'), to: (next() || { net: 0 }).net, fmt: function (v) { return next() ? '≈ ' + M(v) : '—'; },
+      bars: Array.prototype.slice.call($('islTicks').querySelectorAll('i')),
+      fills: [$('islD'), $('islP')], marker: $('islMk') };
+  }
+  function openIsl() {
+    if (islOpen) return;
+    islOpen = true;
+    renderIsland();
+    MO.openIsland(islOpts());
+    renderPill();
+    $('islClose').focus({ preventScroll: true });
+  }
+  function closeIsl() {
+    if (!islOpen) return;
+    islOpen = false;
+    renderPill();
+    MO.closeIsland(islOpts(), function () { $('pill').focus({ preventScroll: true }); });
+  }
+  $('pill').addEventListener('click', function () { islOpen ? closeIsl() : openIsl(); });
+  $('islClose').addEventListener('click', closeIsl);
+  $('islDim').addEventListener('click', closeIsl);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && islOpen) closeIsl(); });
+
+  /* Запрос к n8n */
+  function refreshShifts() {
+    var sh = state.shifts;
+    if (shBusy || !configured()) return;
+    var url = SH.requestUrl(sh.url, sh.token);
+    if (!url) { shErr = 'Адрес в настройках должен начинаться с https://'; renderShifts(); return; }
+    if (navigator.onLine === false) { shErr = SH.errorText({ offline: true }); renderShifts(); return; }
+    var before = next() ? next().net : null;
+    shBusy = true; shErr = ''; renderShifts();
+    var timedOut = false;
+    ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { timedOut = true; if (ctrl) ctrl.abort(); }, 20000);
+    fetch(url, {
+      method: 'GET', cache: 'no-store', credentials: 'omit', signal: ctrl ? ctrl.signal : undefined,
+      headers: { 'ngrok-skip-browser-warning': '1' } /* иначе бесплатный ngrok отдаёт страницу-предупреждение */
+    }).then(function (res) {
+      if (!res.ok) throw { status: res.status };
+      return res.json().catch(function () { throw { bad: true }; });
+    }).then(function (j) {
+      var data = SH.normalizeResult(j);
+      if (!data) throw { bad: true };
+      state.shifts.cache = data;
+      showSaveError(S.save(storage, state));
+      var now = next() ? next().net : null;
+      if (now !== null && before !== null && Math.round(now) !== Math.round(before)) {
+        MO.count($('pillT'), before, now, function (v) { var p = ymd(next().payday); return p.getDate() + ' ' + MON_SHORT[p.getMonth()] + ' · ' + M(v); }, 600, 0);
+        MO.bump($('pill'), true);
+      }
+    }).catch(function (e) {
+      shErr = SH.errorText(timedOut ? { timeout: true } : (e && (e.status || e.bad)) ? e : { network: true });
+    }).then(function () {
+      clearTimeout(timer);
+      shBusy = false; ctrl = null;
+      renderShifts();
+    });
+  }
+  $('islRefresh').addEventListener('click', refreshShifts);
+
+  /* Настройки: адрес и ключ */
+  (function () {
+    var u = $('shUrl'), t = $('shToken');
+    u.value = state.shifts.url; t.value = state.shifts.token;
+    function saveCfg() {
+      state.shifts.url = u.value.trim(); state.shifts.token = t.value.trim();
+      shErr = ''; showSaveError(S.save(storage, state)); renderShifts();
+    }
+    u.addEventListener('input', function () {
+      var p = SH.splitUrl(u.value);
+      if (p.token) { u.value = p.url; t.value = p.token; } /* вставили ссылку целиком */
+      saveCfg();
+    });
+    t.addEventListener('input', saveCfg);
+  })();
+  /* Закрыли настройки с новым адресом — сразу пробуем загрузить */
+  dlg.addEventListener('close', function () { if (configured() && !state.shifts.cache) refreshShifts(); });
+
   applyTheme();
   renderMonth();
   renderBills();
   update();
+  renderShifts();
+  refreshShifts();
+  document.addEventListener('visibilitychange', function () {
+    /* вернулись в приложение спустя 10+ минут — обновляем смены; новый день — проверяем плашку 5-го */
+    renderShifts();
+    var c = state.shifts.cache;
+    if (document.visibilityState === 'visible' && (!c || Date.now() - new Date(c.updatedAt) > 6e5)) refreshShifts();
+  });
   window.Motion.intro([$('s0'), $('s1')]);
 
   /* Работа без интернета и плашка «Есть обновление» (часть 5).

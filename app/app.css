@@ -177,3 +177,76 @@ input.txt{font:600 17px Manrope,-apple-system,system-ui,sans-serif;text-align:le
 .update[hidden]{display:none}
 .update span{flex:1}
 .update .btn{flex:0 0 auto;min-width:0;background:var(--herofg);color:var(--hero);border-color:var(--herofg)}
+
+/* ---- Будущая зарплата: пилюля, островок, плашка 5-го (ТЗ части 7 §6–7) ---- */
+.hero.paper::before,.island.paper::before{border-radius:inherit}
+/* Пилюля: зона нажатия 44 px, видимая капсула 36 px */
+.pill{min-height:44px;min-width:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer;display:flex;align-items:center;-webkit-tap-highlight-color:transparent}
+.pill[hidden]{display:none}
+.pill .pv{position:relative;overflow:hidden;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;
+  background:var(--hero);color:var(--herofg);font:700 14px Oswald,'Avenir Next Condensed','Arial Narrow',sans-serif;letter-spacing:.5px;
+  white-space:nowrap;font-variant-numeric:tabular-nums;transition:opacity .15s}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--herofg);animation:pillDot 2.4s ease-in-out infinite}
+.pill.open .pv{opacity:0}
+.pill:focus-visible{outline:none}.pill:focus-visible .pv{outline:2px solid var(--focus);outline-offset:2px}
+.pill .pv::after{content:"";position:absolute;inset:0;transform:translateX(-120%);pointer-events:none;
+  background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--herofg) 45%,transparent) 50%,transparent 70%)}
+.pill.shine .pv::after{animation:pillShine .9s ease-out}
+.pill.bump .pv{animation:pillBump .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pillDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+@keyframes pillShine{to{transform:translateX(120%)}}
+@keyframes pillBump{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (max-width:360px){.dots{display:none}}
+
+.dim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.42);opacity:0;transition:opacity .3s,backdrop-filter .4s,-webkit-backdrop-filter .4s}
+.dim[hidden]{display:none}
+.dim.on{opacity:1;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.island{position:fixed;z-index:21;top:max(60px,calc(env(safe-area-inset-top) + 52px));left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));
+  max-width:448px;margin:0 auto;max-height:calc(100dvh - max(60px,calc(env(safe-area-inset-top) + 52px)) - max(16px,env(safe-area-inset-bottom)));
+  overflow-y:auto;overscroll-behavior:contain;border-radius:28px;padding:16px 20px 12px;background:var(--hero);color:var(--herofg);
+  isolation:isolate;transform-origin:0 0;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.island[hidden]{display:none}
+.island .x{position:absolute;top:6px;right:6px;margin:0;color:inherit;z-index:1}
+.island .lbl{font-size:15px;font-weight:500;letter-spacing:1px}
+.island .big{display:block;font-size:clamp(56px,17vw,64px);line-height:.95;margin:2px 0}
+.island .note,.island .diff,.island .sh-h small,.island .flags,.island .sh-status{opacity:.85}
+.island .note{font-size:13px;font-weight:600}
+.island .scale{position:relative;margin:14px 0 26px}
+.island .scale .tr{height:12px;border-radius:6px;background:var(--bartr);border:1px solid color-mix(in srgb,currentColor 25%,transparent);overflow:hidden;display:flex}
+.island .scale .d{background:currentColor;transform-origin:left}
+.island .scale .p{background:repeating-linear-gradient(135deg,currentColor 0 3px,transparent 3px 7px);transform-origin:left}
+.island .scale .mk{position:absolute;top:-6px;bottom:-6px;width:2px;background:currentColor}
+.island .scale .mk span{position:absolute;top:24px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:700}
+.island .scale .mk[hidden]{display:none}
+.island .diff{font-size:13px;font-weight:700}
+.island .diff:empty{display:none}
+.island .sh-h{font-size:15px;font-weight:700;margin-top:14px}
+.island .sh-h small{display:block;font-size:12px;font-weight:600}
+.island .ticks{display:flex;gap:5px;align-items:flex-end;height:84px;padding-top:14px}
+.island .ticks.many{gap:3px}
+.island .ticks:empty{display:none}
+.island .tk{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.island .tk i{width:100%;min-height:4px;border-radius:6px 6px 3px 3px;background:currentColor;position:relative;transform-origin:bottom}
+.island .tk.p i{background:transparent;border:1.5px dashed currentColor}
+.island .tk i b{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font:700 10px Oswald,'Arial Narrow',sans-serif;white-space:nowrap}
+.island .tk span{font-size:10px;font-weight:700;line-height:1;opacity:.85}
+.island .ticks.many .tk i b{display:none}
+.island .ticks.many .tk:nth-child(even) span{visibility:hidden}
+.island .flags{font-size:12px;font-weight:600;margin-top:10px}
+.island .flags p{margin:2px 0}
+.island .srow{display:flex;align-items:center;gap:10px;margin-top:10px;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent);padding-top:8px}
+.island .sh-status{flex:1;margin:0;font-size:12px;font-weight:600}
+.island .sh-status.bad{opacity:1;font-weight:800}
+.btn.small{flex:0 0 auto;min-width:0;min-height:44px;display:flex;align-items:center;gap:6px;border-color:currentColor;color:inherit}
+.island .btn.small svg.i{width:18px;height:18px;flex-basis:18px}
+.island .btn.small.busy svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Плашка 5-го: «Подставить» в «Моя зарплата» */
+.banner{background:var(--card);color:var(--fg);border:1.5px solid var(--acc);border-radius:20px;padding:12px 14px}
+.banner[hidden]{display:none}
+.banner .bt{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:700}
+.banner .bt small{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+.banner .btns{margin-top:10px}
+.in.flash input{animation:flash 1.2s ease}
+@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}

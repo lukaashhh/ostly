@@ -32,6 +32,7 @@ jobs:
           node tests/calc.test.js
           node tests/contrast.test.js
           node tests/offline.test.js
+          node tests/shifts.test.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,10 +1,10 @@
 /* Остаток на продукты — работа без интернета (часть 5).
    Все файлы приложения кладутся в память телефона при установке.
    ВАЖНО: после любой правки файлов увеличь VERSION, иначе телефон не узнает об обновлении. */
-var VERSION = 'ostatok-v4';
+var VERSION = 'ostatok-v6';
 var FILES = [
-  './', 'index.html', 'app.css', 'themes.css', 'calc.js', 'store.js', 'motion.js', 'ui.js',
-  'manifest.webmanifest',
+  './', 'index.html', 'app.css', 'themes.css', 'calc.js', 'shifts.js', 'store.js', 'motion.js', 'ui.js',
+  'manifest.webmanifest', 'privacy.html',
   'fonts/fonts.css', 'fonts/oswald-latin.woff2', 'fonts/oswald-cyrillic.woff2',
   'fonts/manrope-latin.woff2', 'fonts/manrope-cyrillic.woff2',
   'icons/icon-A-180.png', 'icons/icon-A-192.png', 'icons/icon-A-512.png',
@@ -28,12 +28,15 @@ self.addEventListener('message', function (e) {
 
 self.addEventListener('fetch', function (e) {
   var req = e.request;
+  /* Чужие адреса (webhook n8n через ngrok) не трогаем: они всегда идут в сеть и не кешируются. */
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   e.respondWith(
     caches.open(VERSION).then(function (c) {
-      var key = req.mode === 'navigate' ? 'index.html' : req;
-      return c.match(key, { ignoreSearch: true }).then(function (hit) {
-        return hit || fetch(req);
+      /* Сначала сама запрошенная страница (privacy.html и т. д.), для переходов запасной вариант — index.html */
+      return c.match(req, { ignoreSearch: true }).then(function (hit) {
+        if (hit) return hit;
+        if (req.mode !== 'navigate') return fetch(req);
+        return fetch(req).catch(function () { return c.match('index.html'); });
       });
     })
   );

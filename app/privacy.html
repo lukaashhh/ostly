@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ostly — конфиденциальность / Privacy</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="themes.css">
+<style>
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Manrope,-apple-system,system-ui,sans-serif;
+  padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+main{max-width:640px;margin:0 auto}
+h1,h2{font-family:Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.3px;line-height:1.1}
+h1{font-size:32px;margin:0 0 12px}
+h2{font-size:20px;margin:28px 0 8px}
+p,li{margin:6px 0}
+.mute{color:var(--mute);font-size:14px}
+a{color:var(--acctext)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Ostly — конфиденциальность</h1>
+  <p class="mute">Обновлено 28 ноября 2026.</p>
+
+  <p>Ostly — личное приложение одного человека для подсчёта денег на продукты. Сервера с данными у него нет.</p>
+
+  <h2>Что хранится и где</h2>
+  <ul>
+    <li>Все введённые суммы, счета, история месяцев и настройки хранятся <b>только в памяти телефона</b> (localStorage браузера).</li>
+    <li>Ostly ничего не отправляет разработчику или третьим лицам: нет регистрации, аналитики, рекламы и cookies.</li>
+  </ul>
+
+  <h2>Google Календарь</h2>
+  <ul>
+    <li>Если владелец сам подключил свой Google Календарь, его личный сервер автоматизации (n8n на его компьютере) читает события календаря <b>только для чтения</b>: название, время начала и конца, статус.</li>
+    <li>Заметки и описания событий не запрашиваются.</li>
+    <li>Из событий считаются часы и сумма; результат передаётся только в приложение Ostly на телефоне владельца по защищённому соединению (HTTPS) с секретным ключом.</li>
+    <li>Данные Google не продаются, не передаются другим людям и не используются для рекламы или обучения моделей.</li>
+    <li>Доступ можно отозвать в любой момент: myaccount.google.com → Безопасность → Сторонние приложения.</li>
+  </ul>
+
+  <h2>Privacy (English)</h2>
+  <p>Ostly is a personal budgeting app used by a single person. All data stays on the user's phone. If the owner connects their own Google Calendar, their self-hosted automation server reads event titles and times (read-only, no descriptions) to calculate worked hours and pay, and sends the result only to the owner's own app over HTTPS. Google user data is never sold, shared with third parties, or used for advertising or model training. Access can be revoked at any time in the Google Account security settings.</p>
+
+  <p class="mute"><a href="./">← Открыть Ostly</a></p>
+</main>
+</body>
+</html>
