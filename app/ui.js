@@ -385,7 +385,17 @@
   }
 
   /* Карточка одного человека: «ноябрь · ч», бирка разницы, сумма, полоса с прошлой, столбики по дням */
-  function personCard(k, per, shifts, prevSal) {
+  /* Дни со сменами человека: часы одного дня сложены (№58) */
+  function dayList(per, shifts) {
+    var days = [];
+    shifts.filter(function (x) { return x.month === per.month; }).forEach(function (x) {
+      var last = days[days.length - 1];
+      if (last && last.date === x.date) { last.hours += x.hours; last.future = last.future && x.future; }
+      else days.push({ date: x.date, hours: x.hours, future: x.future });
+    });
+    return days;
+  }
+  function personCard(k, per, shifts, prevSal, maxH) {
     var c = el('div', 'card paper ' + k);
     c.dataset.k = k;
     var who = k === 'me' ? 'Я' : 'Даша';
@@ -415,14 +425,11 @@
     mk.appendChild(el('span', null, 'прошлая ' + M(prevSal)));
     bul.appendChild(mk); c.appendChild(bul);
     /* Столбики: один на день, смены дня сложены (№58, №60), будущие пунктиром */
-    var days = [];
-    shifts.filter(function (x) { return x.month === per.month; }).forEach(function (x) {
-      var last = days[days.length - 1];
-      if (last && last.date === x.date) { last.hours += x.hours; last.future = last.future && x.future; }
-      else days.push({ date: x.date, hours: x.hours, future: x.future });
-    });
-    var maxH = Math.max(4, Math.max.apply(null, days.map(function (x) { return x.hours; }).concat([0])));
-    var bars = el('div', 'bars' + (days.length > 16 ? ' many' : ''));
+    var days = dayList(per, shifts);
+    /* У каждого столбика всегда число и часы. Больше 12 дней — два ряда, чтобы подписи помещались;
+       масштаб общий для обеих карточек (maxH), 4 ч выглядят одинаково у меня и у Даши */
+    var bars = el('div', 'bars');
+    if (days.length > 12) { bars.classList.add('rows'); bars.style.setProperty('--n', Math.ceil(days.length / 2)); }
     bars.setAttribute('aria-hidden', 'true');
     days.forEach(function (x) {
       var e = el('div', 'k' + (x.future ? ' p' : '')), i = el('i');
@@ -466,8 +473,10 @@
     $('islTabs').hidden = !p.her;
     var stack = $('islStack');
     stack.textContent = '';
-    var me = personCard('me', p.me, data.shifts, state.inputs.sal);
-    var her = p.her ? personCard('her', p.her, data.her.shifts, state.inputs.par) : null;
+    var all = dayList(p.me, data.shifts).concat(p.her ? dayList(p.her, data.her.shifts) : []);
+    var maxH = Math.max(4, Math.max.apply(null, all.map(function (x) { return x.hours; }).concat([0])));
+    var me = personCard('me', p.me, data.shifts, state.inputs.sal, maxH);
+    var her = p.her ? personCard('her', p.her, data.her.shifts, state.inputs.par, maxH) : null;
     if (her) { (front === 'her' ? me : her).classList.add('back'); stack.appendChild(her); }
     (front === 'her' && her ? her : me).classList.add('front');
     stack.appendChild(me);
