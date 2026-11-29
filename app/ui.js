@@ -429,24 +429,30 @@
     $('islShH').textContent = MON_IN[wm.getMonth()].charAt(0).toUpperCase() + MON_IN[wm.getMonth()].slice(1) + ' · ' +
       p.count + ' ' + plural(p.count, 'смена', 'смены', 'смен') + ' · ' + hrs(p.hours);
     var items = data.shifts.filter(function (x) { return x.month === p.month; });
+    /* один столбик на день: смены одного дня складываются (decisions №58) */
+    var dayBars = [];
+    items.forEach(function (x) {
+      var last = dayBars[dayBars.length - 1];
+      if (last && last.date === x.date) { last.hours += x.hours; last.future = last.future && x.future; }
+      else dayBars.push({ date: x.date, hours: x.hours, future: x.future });
+    });
     var tk = $('islTicks');
     tk.textContent = '';
-    tk.className = 'ticks' + (items.length > 16 ? ' many' : '');
-    items.forEach(function (x) {
+    var maxH = Math.max(4, Math.max.apply(null, dayBars.map(function (x) { return x.hours; }).concat([0])));
+    tk.className = 'ticks' + (dayBars.length > 16 ? ' many' : '');
+    dayBars.forEach(function (x) {
       var d = el('div', 'tk' + (x.future ? ' p' : ''));
       var i = el('i');
-      i.style.height = Math.min(100, x.hours / 4 * 100) + '%';
-      i.appendChild(el('b', null, String(x.hours).replace('.', ',')));
+      i.style.height = Math.min(100, x.hours / maxH * 100) + '%';
+      i.appendChild(el('b', null, String(Math.round(x.hours * 100) / 100).replace('.', ',')));
       d.appendChild(i);
       d.appendChild(el('span', null, String(ymd(x.date).getDate())));
       tk.appendChild(d);
     });
-    tk.hidden = !items.length;
+    tk.hidden = !dayBars.length;
 
     /* Пометки */
     var fl = $('islFlags'); fl.textContent = '';
-    var later = data.periods.filter(function (x) { return !x.paid && x.month !== p.month && x.count; })[0];
-    if (later) fl.appendChild(el('p', null, dayMon(ymd(later.payday)) + ' · ≈ ' + M(later.net) + ' · ' + hrs(later.hours)));
     if (data.unrecognized) fl.appendChild(el('p', null, 'Не распознано: ' + data.unrecognized));
     fl.hidden = !fl.children.length;
   }
@@ -557,7 +563,11 @@
       if (p.token) { u.value = p.url; t.value = p.token; } /* вставили ссылку целиком */
       saveCfg();
     });
-    t.addEventListener('input', saveCfg);
+    t.addEventListener('input', function () {
+      var p = SH.splitUrl(t.value);
+      if (p.token && /^https?:/.test(t.value.trim())) { u.value = p.url; t.value = p.token; } /* ссылку вставили в «Ключ» */
+      saveCfg();
+    });
   })();
   /* Закрыли настройки с новым адресом — сразу пробуем загрузить */
   dlg.addEventListener('close', function () { if (configured() && !state.shifts.cache) refreshShifts(); });
